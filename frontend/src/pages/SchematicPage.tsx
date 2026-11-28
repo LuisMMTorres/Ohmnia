@@ -36,6 +36,7 @@ import {
 import { BreadboardView, PinoutSource } from "../breadboard/BreadboardView";
 import { useBreadboardSpec, useResolved } from "../breadboard/hooks";
 import { SourceControls } from "../schematic/SourceControls";
+import { KindOptions } from "../components/KindOptions";
 import { removeSources, pruneOrphanSupplyLabels } from "../breadboard/instruments";
 import { disconnectScope, syncScopeProbes } from "../breadboard/scopeConnections";
 import { BenchScope } from "../breadboard/BenchScope";
@@ -1589,12 +1590,13 @@ function ComponentProps({
             }}
           >
             <option value="">modelo genérico (didático)</option>
-            {parts.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.part_number} · {p.manufacturer}
-                {p.released ? "" : ` (${p.status}, não revisado)`}
-              </option>
-            ))}
+            <KindOptions
+              parts={parts}
+              label={(p) =>
+                `${p.part_number} · ${p.manufacturer}` +
+                (p.released ? "" : ` (${p.status}, não revisado)`)
+              }
+            />
           </select>
         </label>
       )}

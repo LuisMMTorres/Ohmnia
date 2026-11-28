@@ -1377,30 +1377,34 @@ class PeripheralPartOut(BaseModel):
     part_number: str
     manufacturer: str
     status: str
+    group: str = ""  # kind of part (sensing element, principle...), see components.grouping
 
 
 @router.get("/peripherals/{kind}/parts")
 def peripheral_parts(request: Request, kind: str) -> list[PeripheralPartOut]:
     """Catalogue parts that give datasheet values to the model of the bench."""
+    from circuitos.components.grouping import part_group
     from circuitos.devices.peripherals import BENCHES, part_applies
     from circuitos.schematic.library import symbol
 
     if kind not in BENCHES:
         raise HTTPException(404, f"Sem bancada para {kind!r}")
     repo: ComponentRepository = request.app.state.components
-    out = []
+    found: list[tuple[int, PeripheralPartOut]] = []
     for cat in symbol(kind).catalogue:
         for r in repo.search(category=cat):
             if part_applies(kind, r):
-                out.append(
-                    PeripheralPartOut(
-                        id=r.id,
-                        part_number=r.part_number,
-                        manufacturer=r.manufacturer,
-                        status=r.review.status,
-                    )
+                g = part_group(r)
+                part = PeripheralPartOut(
+                    id=r.id,
+                    part_number=r.part_number,
+                    manufacturer=r.manufacturer,
+                    status=r.review.status,
+                    group=g.label,
                 )
-    return out
+                found.append((g.order if g.order >= 0 else 10_000, part))
+    found.sort(key=lambda item: item[0])  # by kind, catalogue order inside each
+    return [p for _, p in found]
 
 
 @router.post("/peripherals/{kind}")

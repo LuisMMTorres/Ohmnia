@@ -7,6 +7,7 @@ import {
   PeripheralPart,
 } from "../api";
 import { CalcSteps } from "../components/CalcSteps";
+import { KindOptions } from "../components/KindOptions";
 import { SignalPlot } from "../components/SignalPlot";
 import { formatEng, formatRaw } from "../format";
 
@@ -155,12 +156,13 @@ export function PeripheralBench({ selector }: { selector: ReactNode }) {
                 Usar o datasheet de
                 <select value={partId} onChange={(e) => setPartId(e.target.value)}>
                   <option value="">nenhum (valores abaixo)</option>
-                  {parts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.part_number} ({d.manufacturer})
-                      {d.status !== "revisado" ? " — não revisado" : ""}
-                    </option>
-                  ))}
+                  <KindOptions
+                    parts={parts}
+                    label={(d) =>
+                      `${d.part_number} (${d.manufacturer})` +
+                      (d.status !== "revisado" ? " — não revisado" : "")
+                    }
+                  />
                 </select>
               </label>
             )}
