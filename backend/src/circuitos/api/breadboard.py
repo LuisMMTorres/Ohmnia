@@ -1,4 +1,6 @@
-"""Breadboard view endpoints: board and packages, pinouts, automatic assembly, check, guide."""
+"""Breadboard view endpoints: board and packages, pinouts, automatic assembly, check, guide.
+
+Also the printable assembly guide of a schematic (bill of materials, drawings, steps)."""
 
 from __future__ import annotations
 
@@ -6,6 +8,7 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 
 from circuitos.breadboard import board, packages
@@ -17,6 +20,7 @@ from circuitos.breadboard.reference import Reference, build
 from circuitos.components.models import ComponentRecord
 from circuitos.components.repository import ComponentRepository
 from circuitos.core.errors import CircuitosError
+from circuitos.reports import assembly
 from circuitos.schematic.model import Schematic
 from circuitos.schematic.netlist import SchematicError
 
@@ -141,3 +145,44 @@ def guide_(request: Request, body: SchematicIn) -> list[Step]:
         raise HTTPException(422, "O circuito ainda não foi montado na protoboard.")
     ref = reference_for(request.app.state.components, body.schematic)
     return guide(ref, body.schematic.breadboard)
+
+
+class AssemblyGuideIn(BaseModel):
+    schematic: Schematic
+    # drawings made by the editor in the browser (the server has no renderer of its own)
+    schematic_svg: str | None = None
+    breadboard_svg: str | None = None
+
+
+def _guide_context(request: Request, body: AssemblyGuideIn) -> dict[str, Any]:
+    repo: ComponentRepository = request.app.state.components
+    sch = body.schematic
+    if not any(c.kind != "ground" for c in sch.components):
+        raise HTTPException(422, "O circuito está vazio: desenhe o esquemático antes do guia.")
+    recs = records_by_ref(repo, sch)
+    try:
+        ref = build(sch, recs)
+    except (SchematicError, ValueError, CircuitosError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    bb = sch.breadboard
+    automatic = bb is None or not any(p.legs for p in bb.parts)
+    layout_notes: list[str] = []
+    if automatic:
+        bb, layout_notes = autoplace(ref)
+    assert bb is not None
+    return assembly.context(
+        sch, ref, recs, lambda cat: repo.search(category=cat), bb, guide(ref, bb), check(ref, bb),
+        automatic=automatic, layout_notes=layout_notes,
+        schematic_svg=body.schematic_svg, breadboard_svg=body.breadboard_svg,
+    )  # fmt: skip
+
+
+@router.post("/assembly-guide.html", response_class=HTMLResponse)
+def assembly_guide_html(request: Request, body: AssemblyGuideIn) -> HTMLResponse:
+    return HTMLResponse(assembly.render_html(_guide_context(request, body)))
+
+
+@router.post("/assembly-guide.pdf")
+def assembly_guide_pdf(request: Request, body: AssemblyGuideIn) -> Response:
+    pdf = assembly.render_pdf(_guide_context(request, body))
+    return Response(pdf, media_type="application/pdf")

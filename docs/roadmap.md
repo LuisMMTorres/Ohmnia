@@ -404,3 +404,11 @@ Legenda: ✅ concluído · 🔄 em andamento · 👀 aguardando revisão do usu�
   genérico é desenhado como a peça de referência (PTV09A e 3386P).
 - Desenho realista na protoboard e nomes dos pinos dos CIs escritos na perpendicular.
 - Entrega para revisão: [validacao/biblioteca-555-potenciometros.md](validacao/biblioteca-555-potenciometros.md).
+
+## Simulador — guia de montagem (28/11/2026)
+
+- Menu **Guia de montagem…** na barra do Simulador: PDF ou HTML imprimível com a lista de
+  materiais (peça real, fabricante, encapsulamento, pinagem do datasheet), instrumentos, o
+  esquemático, o desenho da protoboard e o passo a passo furo a furo.
+- Peça genérica recebe o modelo real do catálogo só quando a pinagem do datasheet é a desenhada.
+- Entrega para revisão: [validacao/guia-de-montagem.md](validacao/guia-de-montagem.md).

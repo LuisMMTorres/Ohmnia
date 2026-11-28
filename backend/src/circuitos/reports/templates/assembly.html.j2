@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia de montagem · {{ title }}</title>
+{% if not pdf %}<style>
+ body{font:14px/1.45 system-ui,sans-serif;color:#1f2937;max-width:1100px;margin:24px auto;padding:0 16px;background:#fff}
+ h1{font-size:22px;margin-bottom:2px} h2{font-size:17px;border-bottom:1px solid #d1d5db;padding-bottom:4px;margin-top:28px}
+ table{border-collapse:collapse;width:100%;margin:8px 0} th,td{border:1px solid #e5e7eb;padding:4px 6px;text-align:left;vertical-align:top}
+ th{background:#f3f4f6} td.n{text-align:center;font-variant-numeric:tabular-nums}
+ .muted{color:#6b7280;font-size:12px} .ok{color:#15803d;font-weight:600} .fail{color:#b91c1c;font-weight:600}
+ .warn{background:#fffbeb;border-left:3px solid #d97706;padding:6px 10px;margin:6px 0}
+ .fig{margin:8px 0;break-inside:avoid;border:1px solid #e5e7eb;border-radius:6px;padding:6px;background:#fff}
+ .fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
+ .steps .step{padding:6px 8px;border-bottom:1px solid #f1f5f9;break-inside:avoid}
+ .steps input{margin-right:8px}
+ .bar{position:sticky;top:0;background:#fff;padding:6px 0;text-align:right}
+ .bar button{font:inherit;padding:4px 12px;cursor:pointer}
+ @page{size:A4;margin:14mm 12mm}
+ @media print{a{color:inherit}.bar{display:none}body{margin:0;max-width:none;font-size:11px}
+  h2{break-after:avoid}tr{break-inside:avoid}.fig svg{max-height:240mm}}
+</style>{% endif %}
+</head>
+<body>
+{% set n = namespace(s=0) %}
+{% if not pdf %}<div class="bar"><button onclick="window.print()">Imprimir / salvar em PDF</button></div>{% endif %}
+<h1>Guia de montagem</h1>
+<div>{{ title }}</div>
+<div class="muted">Gerado pelo Ohmnia em {{ generated }} · {{ total }} peça(s) na protoboard, {{ wires }} fio(s) de ligação</div>
+
+{% set n.s = n.s + 1 %}<h2>{{ n.s }}. Lista de materiais</h2>
+<table>
+<tr><th>Designador</th><th>Qtd</th><th>Tipo</th><th>Valor</th><th>Peça / modelo</th><th>Fabricante</th><th>Encapsulamento</th><th>Pinagem e observações</th></tr>
+{% for m in materials %}<tr>
+<td>{{ m.designator }}</td><td class="n">{{ m.quantity }}</td><td>{{ m.kind }}</td><td>{{ m.value }}</td>
+<td>{% if m.datasheet %}<a href="{{ m.datasheet }}">{{ m.part }}</a>{% else %}{{ m.part }}{% endif %}</td>
+<td>{{ m.manufacturer or "—" }}</td><td>{{ m.package or "—" }}</td>
+<td>{% set cell = namespace(first=true) %}{% if m.pinout %}Pinagem: {{ m.pinout }}.{% set cell.first = false %}{% endif %}
+{% if m.reference %}{% if not cell.first %}<br>{% endif %}<b>Modelo real:</b> {{ m.reference }}{% set cell.first = false %}{% endif %}
+{% for x in m.notes %}{% if not cell.first %}<br>{% endif %}<span class="muted">{{ x }}</span>{% set cell.first = false %}{% endfor %}</td>
+</tr>{% endfor %}
+</table>
+<p class="muted">Peça "genérica": o símbolo do simulador não está ligado a uma peça do catálogo. O guia só cita um modelo real quando a pinagem transcrita do datasheet dele é a mesma do desenho; confira tensão, corrente e potência para o seu circuito.</p>
+
+{% if instruments %}{% set n.s = n.s + 1 %}<h2>{{ n.s }}. Instrumentos e fontes de bancada</h2>
+<table><tr><th>Designador</th><th>Instrumento</th><th>Ajuste</th></tr>
+{% for i in instruments %}<tr><td>{{ i.ref }}</td><td>{{ i.name }}</td><td>{{ i.setting or "—" }}</td></tr>{% endfor %}
+</table>{% endif %}
+{% if ideal %}<div class="warn">Elementos ideais da simulação, sem peça física (não vão à protoboard): {{ ideal|join(", ") }}.</div>{% endif %}
+
+{% set n.s = n.s + 1 %}<h2{% if pdf %} style="page-break-before: always"{% endif %}>{{ n.s }}. Esquemático</h2>
+{% if pdf %}{% if images.schematic %}<div class="box"><img src="{{ images.schematic.src }}" width="{{ images.schematic.width }}" height="{{ images.schematic.height }}"/></div>{% else %}<p class="muted">Desenho do esquemático indisponível neste PDF; use o guia em HTML.</p>{% endif %}
+{% elif schematic_svg %}<div class="fig">{{ schematic_svg|safe }}</div>{% else %}<p class="muted">Desenho do esquemático indisponível.</p>{% endif %}
+
+{% set n.s = n.s + 1 %}<h2{% if pdf %} style="page-break-before: always"{% endif %}>{{ n.s }}. Montagem na protoboard</h2>
+{% if automatic %}<div class="warn">A protoboard deste circuito ainda não estava montada: o guia usa a montagem automática do sistema. Para guardar ou ajustar essa montagem, abra a vista Protoboard e clique em Montar automaticamente.</div>{% endif %}
+{% if pdf %}{% if images.breadboard %}<div class="box"><img src="{{ images.breadboard.src }}" width="{{ images.breadboard.width }}" height="{{ images.breadboard.height }}"/></div>{% else %}<p class="muted">Desenho da protoboard indisponível neste PDF; use o guia em HTML.</p>{% endif %}
+{% elif breadboard_svg %}<div class="fig">{{ breadboard_svg|safe }}</div>{% else %}<p class="muted">Desenho da protoboard indisponível.</p>{% endif %}
+<p class="{{ 'ok' if report.ok else 'fail' }}">Conferência automática: {{ report.summary }}</p>
+{% if report.issues %}<ul>{% for i in report.issues %}<li>{{ i.message }}</li>{% endfor %}</ul>{% endif %}
+{% for x in layout_notes %}<div class="warn">{{ x }}</div>{% endfor %}
+{% for w in warnings %}<div class="warn">{{ w }}</div>{% endfor %}
+
+{% set n.s = n.s + 1 %}<h2>{{ n.s }}. Passo a passo</h2>
+{% if steps %}<p>{{ steps[0].text }}</p>
+<div class="steps">{% for s in steps[1:] %}<div class="step">{% if not pdf %}<label><input type="checkbox" aria-label="Feito">{{ s.text }}</label>{% else %}{{ s.text }}{% endif %}</div>{% endfor %}</div>{% endif %}
+</body>
+</html>
