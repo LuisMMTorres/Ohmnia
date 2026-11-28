@@ -10,10 +10,9 @@
  th{background:#f3f4f6} td.n{text-align:center;font-variant-numeric:tabular-nums}
  .muted{color:#6b7280;font-size:12px} .ok{color:#15803d;font-weight:600} .fail{color:#b91c1c;font-weight:600}
  .warn{background:#fffbeb;border-left:3px solid #d97706;padding:6px 10px;margin:6px 0}
+ .part svg{display:block;max-width:220px;height:auto;margin-bottom:4px}
  .fig{margin:8px 0;break-inside:avoid;border:1px solid #e5e7eb;border-radius:6px;padding:6px;background:#fff}
  .fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
- .steps .step{padding:6px 8px;border-bottom:1px solid #f1f5f9;break-inside:avoid}
- .steps input{margin-right:8px}
  .bar{position:sticky;top:0;background:#fff;padding:6px 0;text-align:right}
  .bar button{font:inherit;padding:4px 12px;cursor:pointer}
  @page{size:A4;margin:14mm 12mm}
@@ -30,12 +29,12 @@
 
 {% set n.s = n.s + 1 %}<h2>{{ n.s }}. Lista de materiais</h2>
 <table>
-<tr><th>Designador</th><th>Qtd</th><th>Tipo</th><th>Valor</th><th>Peça / modelo</th><th>Fabricante</th><th>Encapsulamento</th><th>Pinagem e observações</th></tr>
+<tr><th>Designador</th><th>Qtd</th><th>Tipo</th><th>Valor</th><th>Peça / modelo</th><th>Fabricante</th><th>Encapsulamento</th><th>Na protoboard: pinos, pinagem e observações</th></tr>
 {% for m in materials %}<tr>
 <td>{{ m.designator }}</td><td class="n">{{ m.quantity }}</td><td>{{ m.kind }}</td><td>{{ m.value }}</td>
 <td>{% if m.datasheet %}<a href="{{ m.datasheet }}">{{ m.part }}</a>{% else %}{{ m.part }}{% endif %}</td>
 <td>{{ m.manufacturer or "—" }}</td><td>{{ m.package or "—" }}</td>
-<td>{% set cell = namespace(first=true) %}{% if m.pinout %}Pinagem: {{ m.pinout }}.{% set cell.first = false %}{% endif %}
+<td>{% set cell = namespace(first=true) %}{% if pdf %}{% set img = images["part" ~ loop.index0] %}{% if img %}<img src="{{ img.src }}" width="{{ img.width }}" height="{{ img.height }}"/>{% set cell.first = false %}{% endif %}{% elif m.drawing %}<div class="part">{{ m.drawing|safe }}</div>{% set cell.first = false %}{% endif %}{% if m.pinout %}Pinagem: {{ m.pinout }}.{% set cell.first = false %}{% endif %}
 {% if m.reference %}{% if not cell.first %}<br>{% endif %}<b>Modelo real:</b> {{ m.reference }}{% set cell.first = false %}{% endif %}
 {% for x in m.notes %}{% if not cell.first %}<br>{% endif %}<span class="muted">{{ x }}</span>{% set cell.first = false %}{% endfor %}</td>
 </tr>{% endfor %}
@@ -61,8 +60,5 @@
 {% for x in layout_notes %}<div class="warn">{{ x }}</div>{% endfor %}
 {% for w in warnings %}<div class="warn">{{ w }}</div>{% endfor %}
 
-{% set n.s = n.s + 1 %}<h2>{{ n.s }}. Passo a passo</h2>
-{% if steps %}<p>{{ steps[0].text }}</p>
-<div class="steps">{% for s in steps[1:] %}<div class="step">{% if not pdf %}<label><input type="checkbox" aria-label="Feito">{{ s.text }}</label>{% else %}{{ s.text }}{% endif %}</div>{% endfor %}</div>{% endif %}
 </body>
 </html>

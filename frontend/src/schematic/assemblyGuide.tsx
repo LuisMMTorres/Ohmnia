@@ -84,6 +84,13 @@ function inline(src: Element, dst: Element, parent: CSSStyleDeclaration | null):
     } else own[prop] = v;
   }
   if (cs.opacity !== "1") own.opacity = cs.opacity;
+  // a halo drawn under the text (paint-order: stroke) is not read by every SVG renderer, which
+  // would paint it over the letters; on white paper the text needs no halo
+  if (
+    src.tagName.toLowerCase() === "text" &&
+    cs.getPropertyValue("paint-order").startsWith("stroke")
+  )
+    own.stroke = "none";
   for (const [k, v] of Object.entries(own)) dst.setAttribute(k, v);
   dst.removeAttribute("class");
   // the parts that move and the hover marks carry no meaning on paper
@@ -122,11 +129,11 @@ export function standalone(
 const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
 
 /** Renders a drawing off screen, in the light theme, and hands its host to `pick`. */
-export async function offscreen(
+export async function offscreen<T = string | null>(
   node: ReactNode,
-  pick: (host: HTMLElement) => string | null,
+  pick: (host: HTMLElement) => T,
   width = 1400,
-): Promise<string | null> {
+): Promise<T> {
   const host = document.createElement("div");
   host.className = "guide-capture";
   host.setAttribute("aria-hidden", "true");
@@ -175,4 +182,23 @@ export function pickBreadboard(host: HTMLElement): string | null {
   if (!svg || !vb) return null;
   const [, , w, h] = vb.split(/\s+/).map(Number);
   return standalone(svg, vb, w ?? 1000, h ?? 600);
+}
+
+/** Each part alone, as it sits on the board, with every leg named (wrappers `data-guide-part`). */
+export function pickParts(host: HTMLElement): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const box of host.querySelectorAll<HTMLElement>("[data-guide-part]")) {
+    const svg = box.querySelector<SVGSVGElement>("svg.bb-preview");
+    const vb = svg?.getAttribute("viewBox");
+    if (!svg || !vb) continue;
+    // the names written outwards may run past the preview's frame: frame the whole drawing
+    const b = svg.getBBox();
+    const pad = 4;
+    const x = b.x - pad;
+    const y = b.y - pad;
+    const w = b.width + 2 * pad;
+    const h = b.height + 2 * pad;
+    out[box.dataset.guidePart!] = standalone(svg, `${x} ${y} ${w} ${h}`, w * 1.7, h * 1.7);
+  }
+  return out;
 }

@@ -1,4 +1,4 @@
-"""Assembly guide of a free schematic: bill of materials, drawings and the bench steps.
+"""Assembly guide of a free schematic: bill of materials and drawings for the bench.
 
 The document a student takes to the bench. It gathers what the system already knows:
 
@@ -8,9 +8,9 @@ The document a student takes to the bench. It gathers what the system already kn
   the breadboard (rule 1: nothing is guessed, a part is named only when its datasheet pinout
   matches), the reference part of the potentiometers, or a plain statement that there is none;
 * the bench instruments and supplies, with their settings;
-* the schematic and the breadboard, as drawn by the editor (SVG sent by the browser);
-* the numbered steps of :func:`circuitos.breadboard.guide.guide`, hole by hole, and the result
-  of the automatic check.
+* beside each line, the part alone as it sits on the board with every leg named, and the
+  schematic and the breadboard, as drawn by the editor (SVG sent by the browser);
+* the result of the automatic check of the assembly.
 
 Rendered as printable HTML and as PDF (PyMuPDF Story, as the design report).
 """
@@ -29,7 +29,6 @@ from typing import Any
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from circuitos.breadboard.check import CheckReport
-from circuitos.breadboard.guide import Step
 from circuitos.breadboard.layout import Breadboard
 from circuitos.breadboard.packages import PACKAGES, package
 from circuitos.breadboard.pinout import Resolved, resolve
@@ -117,6 +116,7 @@ class Material:
     datasheet: str | None = None
     reference: str = ""  # generic part: the real part of reference, or why there is none
     notes: list[str] = field(default_factory=list)
+    drawing: str | None = None  # the part alone as it sits on the board, legs named (SVG)
 
     @property
     def quantity(self) -> int:
@@ -164,6 +164,8 @@ def reference_part(comp: Component, generic: Resolved, search: Search) -> str:
         )
     if comp.kind in _NON_POLAR or generic.package is None:
         return ""
+    if package(generic.package).style in ("board", "module"):
+        return ""  # a development board or a module is drawn as the real board itself
     sym = SYMBOLS.get(comp.kind)
     if sym is None or not sym.catalogue:
         return ""
@@ -296,15 +298,17 @@ def context(
     records: Mapping[str, ComponentRecord | None],
     search: Search,
     bb: Breadboard,
-    steps: list[Step],
     report: CheckReport,
     *,
     automatic: bool,
     layout_notes: list[str],
     schematic_svg: str | None,
     breadboard_svg: str | None,
+    part_svgs: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     mats, instruments, ideal = materials(sch, ref, records, search)
+    for m in mats:
+        m.drawing = clean_svg((part_svgs or {}).get(m.designators[0]))
     return {
         "title": sch.title or "Circuito",
         "generated": datetime.now().strftime("%d/%m/%Y %H:%M"),
@@ -314,7 +318,6 @@ def context(
         "ideal": ideal,
         "schematic_svg": clean_svg(schematic_svg),
         "breadboard_svg": clean_svg(breadboard_svg),
-        "steps": steps,
         "report": report,
         "automatic": automatic,
         "layout_notes": layout_notes,
@@ -366,6 +369,23 @@ def render_pdf(ctx: dict[str, Any]) -> bytes:
         if h > 600:
             w, h = w * 600 / h, 600.0
         images[name] = {"src": f"{name}.png", "width": f"{w:.0f}", "height": f"{h:.0f}"}
+    for i, m in enumerate(ctx["materials"]):
+        images[f"part{i}"] = None
+        if not m.drawing:
+            continue
+        try:
+            png = svg_to_png(m.drawing, dpi=200)
+        except Exception:
+            continue
+        archive.add((png, f"part{i}.png"))
+        w_px, h_px = struct.unpack(">II", png[16:24])
+        w, h = w_px * 72 / 200, h_px * 72 / 200
+        scale = min(1.0, 130 / w, 90 / h)  # fits the column of the table
+        images[f"part{i}"] = {
+            "src": f"part{i}.png",
+            "width": f"{w * scale:.0f}",
+            "height": f"{h * scale:.0f}",
+        }
     html = _ENV.get_template("assembly.html.j2").render(**ctx, pdf=True, images=images)
     story = pymupdf.Story(html=html, user_css=_CSS, archive=archive)
     buf = io.BytesIO()

@@ -50,7 +50,7 @@ import { InteractiveBench } from "../breadboard/InteractiveBench";
 import type { PlotData } from "../api";
 import { nextRef } from "../schematic/geometry";
 import { autoWire } from "../schematic/editing";
-import { offscreen, pickBreadboard, pickSchematic } from "../schematic/assemblyGuide";
+import { offscreen, pickBreadboard, pickParts, pickSchematic } from "../schematic/assemblyGuide";
 import { glowFrom, glowText } from "../schematic/indicators";
 import {
   MANUAL_SWITCH_KINDS,
@@ -662,8 +662,29 @@ export function SchematicWorkspace({
         />,
         pickBreadboard,
       );
+      // each part alone with its legs named, for the bill of materials
+      const packages = Object.fromEntries(spec.packages.map((k) => [k.id, k]));
+      const partSvgs = await offscreen(
+        <>
+          {parts.parts.map((view) => {
+            const pkg = packages[view.package ?? ""];
+            if (!pkg || pkg.style === "offboard") return null;
+            return (
+              <div key={view.ref} data-guide-part={view.ref}>
+                <PackagePreview pkg={pkg} view={view} />
+              </div>
+            );
+          })}
+        </>,
+        pickParts,
+      );
       const blob = await breadboardApi.assemblyGuide(
-        { schematic: sch, schematic_svg: schematicSvg, breadboard_svg: breadboardSvg },
+        {
+          schematic: sch,
+          schematic_svg: schematicSvg,
+          breadboard_svg: breadboardSvg,
+          part_svgs: partSvgs,
+        },
         format,
       );
       download(blob, `${slug(sch.title)}-guia-de-montagem.${format}`);
