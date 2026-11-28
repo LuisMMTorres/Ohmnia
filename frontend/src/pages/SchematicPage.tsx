@@ -256,17 +256,22 @@ export function SchematicWorkspace({
   }, [activeStep]);
   const bbSpec = useBreadboardSpec();
   const { resolved } = useResolved(sch);
-  // package pin number of each symbol pin (the op-amp symbol prints them, as on the breadboard)
+  // package pin number of each symbol pin: printed on the op-amp, the 555 and the other parts
+  // that sit on the breadboard in a DIP or an inline package (ICs, sensors such as the LM35)
   const pinNumbers = useMemo(() => {
     const out: Record<string, Record<string, string>> = {};
+    const styles = Object.fromEntries((bbSpec?.packages ?? []).map((k) => [k.id, k.style]));
     for (const p of resolved?.parts ?? []) {
-      if (p.kind !== "opamp" || (p.origin !== "datasheet" && p.origin !== "generico")) continue;
+      if (p.origin !== "datasheet" && p.origin !== "generico") continue;
+      const style = styles[p.package ?? ""];
+      const ic = p.kind === "opamp" || style === "dip" || (style === "inline" && !!p.labels["1"]);
+      if (!ic || !Object.keys(p.pinmap).every((pin) => /^\d+$/.test(pin))) continue;
       const byPin: Record<string, string> = {};
       for (const [pkgPin, role] of Object.entries(p.pinmap)) byPin[role] = pkgPin;
       out[p.ref] = byPin;
     }
     return out;
-  }, [resolved]);
+  }, [resolved, bbSpec]);
   const fileRef = useRef<HTMLInputElement>(null);
   const [cosimExamples, setCosimExamples] = useState<
     { name: string; description: string; schematic: Schematic }[]

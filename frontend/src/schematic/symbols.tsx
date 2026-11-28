@@ -447,7 +447,7 @@ export function SymbolBody({
   c: Component;
   sym: SymbolDef | undefined;
   glow?: Glow;
-  /** Symbol pin -> package pin number of the chosen part (op-amp). */
+  /** Symbol pin -> package pin number of the chosen part (op-amp, 555 and other ICs). */
   pinNumbers?: Record<string, string>;
 }) {
   const k = c.kind;
@@ -823,7 +823,7 @@ export function SymbolBody({
       )),
       text(0, rows - 1, c.params.model || "X", 0.6, "name"),
     ];
-  } else if (sym && MODULE_GROUPS.has(sym.group)) body = moduleBox(c, sym);
+  } else if (sym && MODULE_GROUPS.has(sym.group)) body = moduleBox(c, sym, pinNumbers);
   else body = [<rect key="box" x={u(-2)} y={u(-1)} width={u(4)} height={u(2)} />];
   return <>{body}</>;
 }
@@ -856,7 +856,9 @@ const SHORT: Record<string, string> = {
   thermocouple: "TC",
 };
 
-function moduleBox(c: Component, sym: SymbolDef): ReactNode[] {
+/** Box with the pin names inside and, for a part on the breadboard (an IC such as the 555), the
+ * package pin number of each pin above its lead, as on the op-amp symbol. */
+function moduleBox(c: Component, sym: SymbolDef, numbers?: Record<string, string>): ReactNode[] {
   const pins = pinDefs(c, sym);
   const xs = pins.map((p) => p.dx);
   const ys = pins.map((p) => p.dy);
@@ -883,6 +885,23 @@ function moduleBox(c: Component, sym: SymbolDef): ReactNode[] {
       p.dx === 0
         ? line(p.dx, p.dy, 0, p.dy < 0 ? top : bottom, `l${p.name}`)
         : line(p.dx, p.dy, p.dx < 0 ? left : right, p.dy, `l${p.name}`),
+    ),
+    ...pins.map((p) =>
+      p.dx === 0
+        ? pinText(
+            p.dx + 0.4,
+            (p.dy + (p.dy < 0 ? top : bottom)) / 2,
+            numbers?.[p.name],
+            `n${p.name}`,
+            "pin-num",
+          )
+        : pinText(
+            (p.dx + (p.dx < 0 ? left : right)) / 2,
+            p.dy - 0.4,
+            numbers?.[p.name],
+            `n${p.name}`,
+            "pin-num",
+          ),
     ),
     ...(many
       ? pins.map((p) => (
