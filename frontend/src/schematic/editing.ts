@@ -93,9 +93,11 @@ export function moveItems(
     }
     return changed ? { ...w, points: simplify(pts) } : w;
   });
+  // a wire whose two ends were pulled onto the same point has zero length: drop it
+  const kept = wires.filter((w) => w.points.length >= 2);
   return {
     ...base,
-    wires,
+    wires: kept,
     components: base.components.map((c) =>
       ids.has(c.id) ? { ...c, x: c.x + dx, y: c.y + dy } : c,
     ),

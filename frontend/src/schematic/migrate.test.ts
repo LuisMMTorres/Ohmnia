@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { upgradeSchematic } from "./migrate";
+import { dropDegenerateWires, upgradeSchematic } from "./migrate";
 import type { Component, Schematic } from "./types";
 
 const trafo = (params: Record<string, string>): Component => ({
@@ -25,5 +25,47 @@ describe("saved circuits", () => {
     expect(upgradeSchematic(now)).toBe(now);
     const expr = sch(trafo({ n: "{N}" }));
     expect(upgradeSchematic(expr)).toBe(expr);
+  });
+});
+
+describe("zero-length wires", () => {
+  it("are removed from saved circuits (the simulator needs two points per wire)", () => {
+    const saved = {
+      components: [],
+      wires: [
+        {
+          id: "ok",
+          points: [
+            [0, 0],
+            [2, 0],
+          ],
+        },
+        { id: "dot", points: [[-4, 6]] },
+        {
+          id: "same",
+          points: [
+            [1, 1],
+            [1, 1],
+          ],
+        },
+      ],
+    } as unknown as Schematic;
+    expect(upgradeSchematic(saved).wires.map((w) => w.id)).toEqual(["ok"]);
+    expect(dropDegenerateWires(saved).wires.map((w) => w.id)).toEqual(["ok"]);
+  });
+  it("leave a clean circuit untouched", () => {
+    const clean = {
+      components: [],
+      wires: [
+        {
+          id: "ok",
+          points: [
+            [0, 0],
+            [2, 0],
+          ],
+        },
+      ],
+    };
+    expect(dropDegenerateWires(clean as unknown as Schematic)).toBe(clean);
   });
 });
