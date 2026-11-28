@@ -409,6 +409,7 @@ Legenda: ✅ concluído · 🔄 em andamento · 👀 aguardando revisão do usu�
 
 - Menu **Guia de montagem…** na barra do Simulador: PDF ou HTML imprimível com a lista de
   materiais (peça real, fabricante, encapsulamento, pinagem do datasheet), instrumentos, o
-  esquemático, o desenho da protoboard e o passo a passo furo a furo.
+  esquemático e o desenho da protoboard; cada linha da lista traz a peça desenhada como fica na
+  protoboard, com os pinos indicados (revisão de 28/11/2026: sem o passo a passo).
 - Peça genérica recebe o modelo real do catálogo só quando a pinagem do datasheet é a desenhada.
 - Entrega para revisão: [validacao/guia-de-montagem.md](validacao/guia-de-montagem.md).

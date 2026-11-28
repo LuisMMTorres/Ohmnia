@@ -1,6 +1,6 @@
 """Breadboard view endpoints: board and packages, pinouts, automatic assembly, check, guide.
 
-Also the printable assembly guide of a schematic (bill of materials, drawings, steps)."""
+Also the printable assembly guide of a schematic (bill of materials and drawings)."""
 
 from __future__ import annotations
 
@@ -152,6 +152,7 @@ class AssemblyGuideIn(BaseModel):
     # drawings made by the editor in the browser (the server has no renderer of its own)
     schematic_svg: str | None = None
     breadboard_svg: str | None = None
+    part_svgs: dict[str, str] = {}  # designator -> the part alone, legs named
 
 
 def _guide_context(request: Request, body: AssemblyGuideIn) -> dict[str, Any]:
@@ -171,9 +172,10 @@ def _guide_context(request: Request, body: AssemblyGuideIn) -> dict[str, Any]:
         bb, layout_notes = autoplace(ref)
     assert bb is not None
     return assembly.context(
-        sch, ref, recs, lambda cat: repo.search(category=cat), bb, guide(ref, bb), check(ref, bb),
+        sch, ref, recs, lambda cat: repo.search(category=cat), bb, check(ref, bb),
         automatic=automatic, layout_notes=layout_notes,
         schematic_svg=body.schematic_svg, breadboard_svg=body.breadboard_svg,
+        part_svgs=body.part_svgs,
     )  # fmt: skip
 
 

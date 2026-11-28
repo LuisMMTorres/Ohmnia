@@ -1,4 +1,4 @@
-"""Assembly guide of the free schematic: bill of materials, drawings and bench steps."""
+"""Assembly guide of the free schematic: bill of materials and drawings."""
 
 from __future__ import annotations
 
@@ -53,16 +53,16 @@ def test_clean_svg_drops_scripts_and_handlers():
     assert clean_svg("not a drawing") is None
 
 
-def test_guide_of_a_drawn_circuit_lists_parts_and_steps(client):
+def test_guide_of_a_drawn_circuit_lists_parts_and_drawings(client):
     # the board was never assembled: the guide uses the automatic assembly and says so
     html = _html(client, common_emitter(), schematic_svg=SVG, breadboard_svg=SVG)
-    assert "Lista de materiais" in html and "Passo a passo" in html
+    assert "Lista de materiais" in html
+    assert "Passo a passo" not in html  # left out at the user's request (2026-11-28)
     assert "montagem automática" in html
     assert "R1, R2" not in html  # different values stay on different lines
     assert "47 kΩ" in html and "amarelo-violeta-vermelho" in html  # RC = 4,7 kΩ, colour code
     assert "#123456" in html  # the drawings sent by the editor
     assert "Instrumentos e fontes de bancada" in html and "Fonte CC" in html
-    assert "1. " in html and "canaleta" not in html.split("Passo a passo")[0]
 
 
 def test_generic_part_names_a_real_part_only_with_the_same_pinout(client):
@@ -100,7 +100,7 @@ def test_pdf_has_the_same_guide(client):
     with pymupdf.open(stream=r.content, filetype="pdf") as doc:
         text = "".join(p.get_text() for p in doc)
         assert any(p.get_images() for p in doc)  # the drawings went in as images
-    assert "Lista de materiais" in text and "Passo a passo" in text and "Guia de montagem" in text
+    assert "Lista de materiais" in text and "Guia de montagem" in text
 
 
 def test_empty_circuit_is_refused(client):
@@ -111,3 +111,18 @@ def test_empty_circuit_is_refused(client):
         json={"schematic": Schematic(title="vazio").model_dump()},
     )
     assert r.status_code == 422 and "vazio" in r.json()["detail"]
+
+
+def test_each_line_shows_the_part_alone_with_its_legs(client):
+    part = SVG.replace("#123456", "#abcdef")
+    html = _html(client, common_emitter(), part_svgs={"Q1": part, "R1": SVG})
+    row = next(line for line in html.split("<tr>") if "Transistor NPN" in line)
+    assert "#abcdef" in row
+    r = client.post(
+        "/api/v1/breadboard/assembly-guide.pdf",
+        json={"schematic": common_emitter().model_dump(), "part_svgs": {"Q1": part}},
+    )
+    import pymupdf
+
+    with pymupdf.open(stream=r.content, filetype="pdf") as doc:
+        assert doc[0].get_images()  # the drawing of Q1 sits in the table on the first page
