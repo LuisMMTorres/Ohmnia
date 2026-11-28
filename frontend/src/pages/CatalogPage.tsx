@@ -234,7 +234,10 @@ export function CatalogPage() {
                   <div className="muted small">{c.package}</div>
                 </td>
                 <td>{c.manufacturer}</td>
-                <td>{CATEGORY_LABEL[c.category] ?? c.category}</td>
+                <td>
+                  {CATEGORY_LABEL[c.category] ?? c.category}
+                  {c.group && <div className="muted small">{c.group}</div>}
+                </td>
                 {columns.map((k) => (
                   <td key={k}>{c.highlights[k] ?? "—"}</td>
                 ))}

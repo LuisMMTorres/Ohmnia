@@ -16,6 +16,7 @@ from circuitos.breadboard.autoplace import autoplace
 from circuitos.breadboard.check import check
 from circuitos.breadboard.guide import guide
 from circuitos.breadboard.physical import physical_circuit
+from circuitos.components.grouping import part_group
 from circuitos.components.models import ComponentRecord
 from circuitos.components.repository import ComponentRepository
 from circuitos.core.errors import CircuitosError
@@ -76,6 +77,8 @@ class CandidateOut(BaseModel):
     reason: str | None = None
     # among the released parts the automatic choice ranked as adequate (best first)
     recommended: bool = False
+    # kind of part (technology, construction), to tell them apart in the picker
+    group: str = ""
 
 
 class DesignOut(BaseModel):
@@ -200,7 +203,10 @@ def _options(
         required = module.required_ratings(role)
         ranked = result.candidates.get(role.designator, [])
         items: list[CandidateOut] = []
+        kind_order: dict[uuid.UUID, int] = {}
         for c in repo.search(category=family_of(role.category)):
+            kind = part_group(c)
+            kind_order[c.id] = kind.order if kind.order >= 0 else 10_000
             fit = assess(
                 c,
                 role.category,
@@ -219,6 +225,7 @@ def _options(
                     fit=fit.status,
                     reason=fit.reason,
                     recommended=c.part_number in ranked and c.selectable,
+                    group=kind.label,
                 )
             )
         items.sort(
@@ -226,6 +233,7 @@ def _options(
                 not o.recommended,
                 ranked.index(o.part_number) if o.recommended else 0,
                 _FIT_ORDER[o.fit],
+                kind_order[o.id],
                 not o.released,
                 o.part_number,
             )

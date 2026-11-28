@@ -288,6 +288,8 @@ export interface ComponentSummary {
   parameters_reviewed: number;
   parameters_total: number;
   highlights: Record<string, string>;
+  /** Kind of part (technology, construction) read from the datasheet attributes. */
+  group?: string;
 }
 
 export interface CategoryReviewItem {
@@ -782,6 +784,8 @@ export interface PeripheralPart {
   part_number: string;
   manufacturer: string;
   status: string;
+  /** Kind of part (sensing element, principle...); "" when not stated. */
+  group?: string;
 }
 
 export interface PeripheralBenchIn {
@@ -965,6 +969,8 @@ export interface CandidateOut {
   reason?: string | null;
   /** Ranked as adequate by the automatic choice (released and within the margins). */
   recommended?: boolean;
+  /** Kind of part (technology, construction); "" when the catalogue does not state it. */
+  group?: string;
 }
 export interface DesignOut {
   result: DesignResult;
@@ -1234,6 +1240,8 @@ export interface PartOut {
   status: string;
   summary?: string;
   colour?: string | null;
+  /** Kind of part for the picker groups (dielectric, technology, core...); "" = not stated. */
+  group?: string;
 }
 /** LED or lamp of the netlist: current vector and the values that give its brightness. */
 export interface IndicatorOut {

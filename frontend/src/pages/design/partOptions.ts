@@ -30,10 +30,14 @@ export function groupParts(
   })).filter((g) => g.parts.length > 0);
 }
 
-/** Text of one option: part, maker and what the user must know before locking it. */
+/**
+ * Text of one option: kind of part (dielectric, technology...), part, maker and what the
+ * user must know before locking it. Inside a picker group the server sorts the parts by kind.
+ */
 export function partLabel(o: CandidateOut): string {
   const notes: string[] = [];
   if (!o.released) notes.push("não revisado");
   if (o.fit && o.fit !== "atende" && o.reason) notes.push(o.reason);
-  return `${o.part_number} (${o.manufacturer})${notes.length ? " · " + notes.join(" · ") : ""}`;
+  const kind = o.group ? `${o.group}: ` : "";
+  return `${kind}${o.part_number} (${o.manufacturer})${notes.length ? " · " + notes.join(" · ") : ""}`;
 }

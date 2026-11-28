@@ -12,6 +12,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 
+from circuitos.components.grouping import part_group
 from circuitos.components.models import ComponentRecord, ParameterStatus
 from circuitos.components.repository import ComponentRepository, ParamFilter, dump_record
 from circuitos.components.schema import (
@@ -81,6 +82,7 @@ class ComponentSummary(BaseModel):
     parameters_reviewed: int
     parameters_total: int
     highlights: dict[str, str]
+    group: str = ""  # kind of part (technology, construction), see components.grouping
 
 
 _HIGHLIGHT_DIODE = ["VRRM", "IF(AV)", "IFSM", "VF", "trr"]
@@ -124,6 +126,7 @@ def summarise(record: ComponentRecord) -> ComponentSummary:
             for k in _HIGHLIGHT.get(record.category, _HIGHLIGHT_DIODE)
             if (v := _fmt(record, k))
         },
+        group=part_group(record).label,
     )
 
 

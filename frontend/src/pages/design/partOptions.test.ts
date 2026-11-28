@@ -32,6 +32,7 @@ describe("part picker of a circuit position", () => {
 
   it("tells why a part does not meet the design and whether it was reviewed", () => {
     expect(partLabel(part({ part_number: "A", fit: "atende" }))).toBe("A (Fab)");
+    expect(partLabel(part({ part_number: "A", group: "Tântalo" }))).toBe("Tântalo: A (Fab)");
     expect(
       partLabel(
         part({

@@ -9,6 +9,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from circuitos.components.grouping import part_group
 from circuitos.components.models import ComponentRecord
 from circuitos.components.repository import ComponentRepository
 from circuitos.core.calc import CalcStep
@@ -191,6 +192,8 @@ class PartOut(BaseModel):
     status: str
     summary: str = ""  # short description for the palette (LED colour, lamp rating)
     colour: str | None = None  # LED colour name (catalogue attribute)
+    # kind of part (technology, construction) for the picker groups; "" = not stated
+    group: str = ""
 
 
 def _num(rec: ComponentRecord, key: str) -> float | None:
@@ -293,25 +296,32 @@ def parts(request: Request, kind: str, text: str | None = None) -> list[PartOut]
     if sym is None:
         raise HTTPException(404, f"Tipo {kind!r} desconhecido")
     repo: ComponentRepository = request.app.state.components
-    out: list[PartOut] = []
+    found: list[tuple[int, PartOut]] = []
     for cat in sym.catalogue:
         for r in repo.search(category=cat, text=text):
             if not symbol_takes(kind, r):
                 continue
             summary, colour = _part_summary(r)
-            out.append(
-                PartOut(
-                    id=r.id,
-                    part_number=r.part_number,
-                    manufacturer=r.manufacturer,
-                    category=r.category,
-                    released=r.selectable,
-                    status=r.review.status,
-                    summary=summary,
-                    colour=colour,
+            kind_of = part_group(r)
+            found.append(
+                (
+                    kind_of.order if kind_of.order >= 0 else 10_000,
+                    PartOut(
+                        id=r.id,
+                        part_number=r.part_number,
+                        manufacturer=r.manufacturer,
+                        category=r.category,
+                        released=r.selectable,
+                        status=r.review.status,
+                        summary=summary,
+                        colour=colour,
+                        group=kind_of.label,
+                    ),
                 )
             )
-    return out
+    # grouped by kind (the order of the grouping rules), catalogue order inside a group
+    found.sort(key=lambda item: item[0])
+    return [p for _, p in found]
 
 
 @router.post("/netlist")
