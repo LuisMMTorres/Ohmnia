@@ -111,3 +111,17 @@ describe("group edit", () => {
     expect(out.wires[1]!.points[0]).toEqual([2, 10]);
   });
 });
+
+describe("moveItems with a short wire", () => {
+  it("drops a wire whose two ends end up on the same point (it would have one point)", () => {
+    // R1 pin 2 at (2,0); a one-unit wire from it to (3,0); moving R1 by +1 puts the pin on (3,0)
+    const sch = {
+      ...emptySchematic(),
+      components: [comp("a", "resistor", "R1", 0, 0)],
+      wires: [{ id: "w1", points: [[2, 0] as [number, number], [3, 0] as [number, number]] }],
+    };
+    const out = moveItems(sch, lib, { components: ["a"], wires: [], labels: [] }, 1, 0);
+    expect(out.wires).toEqual([]);
+    expect(out.wires.every((w) => w.points.length >= 2)).toBe(true);
+  });
+});

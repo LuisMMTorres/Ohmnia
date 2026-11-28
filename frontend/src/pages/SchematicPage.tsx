@@ -37,7 +37,12 @@ import { BreadboardView, PinoutSource } from "../breadboard/BreadboardView";
 import { useBreadboardSpec, useResolved } from "../breadboard/hooks";
 import { SourceControls } from "../schematic/SourceControls";
 import { removeSources, pruneOrphanSupplyLabels } from "../breadboard/instruments";
-import { disconnectScope, syncScopeProbes } from "../breadboard/scopeConnections";
+import {
+  isSupplyProbe,
+  removeAllProbes,
+  removeProbe,
+  syncScopeProbes,
+} from "../breadboard/scopeConnections";
 import { BenchScope } from "../breadboard/BenchScope";
 import { BenchSupply } from "../breadboard/BenchSupply";
 import { InteractiveBench } from "../breadboard/InteractiveBench";
@@ -60,7 +65,7 @@ import { sortPalette } from "../schematic/palette";
 import { ProgramEditor } from "../cosim/ProgramEditor";
 import { FirmwareControls } from "../cosim/FirmwareControls";
 import { SimulatorPage } from "./SimulatorPage";
-import { upgradeSchematic } from "../schematic/migrate";
+import { dropDegenerateWires, upgradeSchematic } from "../schematic/migrate";
 import { WorkspaceSteps, type WorkspaceStep } from "../components/WorkspaceSteps";
 
 const STORAGE = "circuitos.schematic";
@@ -141,7 +146,7 @@ export function SchematicWorkspace({
 }: { initialDocument?: Schematic; onDocumentChange?: (s: Schematic) => void } = {}) {
   const [library, setLibrary] = useState<Library | null>(null);
   const [sch, setSch] = useState<Schematic>(() =>
-    pruneOrphanSupplyLabels(initialDocument ?? loadSaved()),
+    pruneOrphanSupplyLabels(dropDegenerateWires(initialDocument ?? loadSaved())),
   );
   const [past, setPast] = useState<Schematic[]>([]);
   const [future, setFuture] = useState<Schematic[]>([]);
@@ -404,7 +409,8 @@ export function SchematicWorkspace({
     setSch((prev) => {
       setPast((p) => [...p.slice(-99), prev]);
       setFuture([]);
-      return next;
+      // never keep a zero-length wire (one point): the simulator rejects it
+      return dropDegenerateWires(next);
     });
   }, []);
   const replace = (next: Schematic) => {
@@ -516,7 +522,9 @@ export function SchematicWorkspace({
   // only the last simulation updates the page (a click on a button may start a new one before
   // the previous finished)
   const stopWatch = useRef<(() => void) | null>(null);
-  const simulate = async (target: Schematic = sch, opts: { stay?: boolean } = {}) => {
+  const simulate = async (drawn: Schematic = sch, opts: { stay?: boolean } = {}) => {
+    const target = dropDegenerateWires(drawn);
+    if (target !== drawn) change(target);
     stopWatch.current?.();
     stopWatch.current = null;
     if (job && (job.state === "queued" || job.state === "running")) void api.cancel(job.id);
@@ -1229,19 +1237,55 @@ export function SchematicWorkspace({
                       Apagar fio
                     </button>
                   </div>
+                ) : selection?.kind === "probe" ? (
+                  <div>
+                    <h3>Ponteira</h3>
+                    <p className="small muted">
+                      Ponteira selecionada (contornada no desenho). Tecla Delete ou o botão abaixo a
+                      removem; o clique com o botão direito sobre ela também.
+                    </p>
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        change(removeProbe(sch, selection.id));
+                        setSelection(null);
+                      }}
+                    >
+                      Remover ponteira
+                    </button>
+                  </div>
                 ) : selection?.kind === "group" ? null : (
                   <p className="small muted">
                     Selecione um componente no desenho ou na lista acima para editar seus valores.
                     Para inserir uma peça, use “Adicionar componente”.
                   </p>
                 )}
-                <h3>Ponteiras</h3>
+                <div className="probe-head">
+                  <h3>Ponteiras</h3>
+                  {sch.probes.some((p) => !isSupplyProbe(sch, p.id)) && (
+                    <button
+                      className="secondary small-btn"
+                      title="Remove todas as ponteiras do desenho e desliga as do osciloscópio. As medições das fontes de bancada ficam."
+                      onClick={() => {
+                        change(removeAllProbes(sch));
+                        if (selection?.kind === "probe") setSelection(null);
+                      }}
+                    >
+                      Remover todas
+                    </button>
+                  )}
+                </div>
                 {sch.probes.length === 0 && (
                   <p className="small muted">Nenhuma. Use as ferramentas “Ponteira”.</p>
                 )}
                 <ul className="probe-list">
                   {sch.probes.map((p) => (
-                    <li key={p.id}>
+                    <li
+                      key={p.id}
+                      className={
+                        selection?.kind === "probe" && selection.id === p.id ? "sel" : undefined
+                      }
+                    >
                       <span className="swatch" style={{ background: probeColors[p.id] }} />
                       <input
                         aria-label="Nome da ponteira"
@@ -1260,13 +1304,11 @@ export function SchematicWorkspace({
                       <button
                         className="secondary small-btn"
                         aria-label="Remover ponteira"
+                        title="Remover ponteira"
                         onClick={() => {
-                          const channel = /^bench-scope-ch([1-4])$/.exec(p.id);
-                          change(
-                            channel
-                              ? disconnectScope(sch, Number(channel[1]))
-                              : { ...sch, probes: sch.probes.filter((x) => x.id !== p.id) },
-                          );
+                          change(removeProbe(sch, p.id));
+                          if (selection?.kind === "probe" && selection.id === p.id)
+                            setSelection(null);
                         }}
                       >
                         ×

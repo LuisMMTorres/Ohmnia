@@ -7,6 +7,7 @@ import type {
   Step,
 } from "./breadboard/types";
 import type { Pinout } from "./breadboard/CataloguePinout";
+import { errorText } from "./apiErrors";
 import type { Library, ScalarMeasure, Schematic } from "./schematic/types";
 
 export interface Quantity {
@@ -99,7 +100,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* body was not JSON */
     }
-    throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    throw new Error(errorText(detail));
   }
   return (await response.json()) as T;
 }
@@ -510,7 +511,7 @@ export const imports = {
       } catch {
         /* not JSON */
       }
-      throw new Error(String(detail));
+      throw new Error(errorText(detail));
     }
     return (await response.json()) as { sha256: string; pages: number; filename: string };
   },
@@ -1038,7 +1039,7 @@ async function postBlob(path: string, body: unknown): Promise<Blob> {
     } catch {
       /* body was not JSON */
     }
-    throw new Error(String(detail));
+    throw new Error(errorText(detail));
   }
   return response.blob();
 }

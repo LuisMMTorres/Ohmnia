@@ -721,6 +721,24 @@ fieldset.analysis {
   stroke-width: 1.5;
   fill: none;
 }
+.probe-mark {
+  cursor: pointer;
+}
+.probe-halo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+.probe-list li.sel input {
+  outline: 2px solid var(--accent);
+}
+.probe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .diff-start {
   fill: none;
   stroke: #e5533d;

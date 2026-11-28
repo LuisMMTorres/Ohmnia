@@ -15,6 +15,7 @@ import { SymbolBody, valueText, type Glow } from "./symbols";
 import { stateDefault, toggleSwitch } from "./switches";
 import { copyItems, itemsInBox, moveItems, pasteClip, type Clip, type Group } from "./editing";
 import { removeSources } from "../breadboard/instruments";
+import { removeProbe } from "../breadboard/scopeConnections";
 import { MOTOR_KINDS, rotationText } from "../breadboard/DeviceFaces";
 import type { Motion } from "../breadboard/DeviceFaces";
 import type { Component, Point, Probe, ProbeKind, Schematic, SymbolDef } from "./types";
@@ -36,6 +37,7 @@ export type Selection =
   | { kind: "component"; id: string }
   | { kind: "wire"; id: string }
   | { kind: "label"; id: string }
+  | { kind: "probe"; id: string }
   | ({ kind: "group" } & Group)
   | null;
 
@@ -323,6 +325,8 @@ export function SchematicEditor({
       onChange(removeSources(sch, [selection.id]));
     } else if (selection.kind === "wire") {
       onChange({ ...sch, wires: sch.wires.filter((w) => w.id !== selection.id) });
+    } else if (selection.kind === "probe") {
+      onChange(removeProbe(sch, selection.id));
     } else {
       onChange({ ...sch, labels: sch.labels.filter((l) => l.id !== selection.id) });
     }
@@ -478,6 +482,11 @@ export function SchematicEditor({
       setSelection({ kind: "component", id: operated.id });
       if (onOperate) onOperate(next, toggled);
       else onChange(next);
+      return;
+    }
+    const probeId = (e.target as Element).closest?.("[data-probe]")?.getAttribute("data-probe");
+    if (probeId && sch.probes.some((pr) => pr.id === probeId)) {
+      setSelection({ kind: "probe", id: probeId });
       return;
     }
     const lb = hitLabel(raw);
@@ -676,10 +685,19 @@ export function SchematicEditor({
   const probeMarks = sch.probes.flatMap((pr) => {
     const color = probeColors[pr.id] ?? "#888";
     const marks: React.ReactNode[] = [];
+    const chosen = selection?.kind === "probe" && selection.id === pr.id;
+    const hint = `${pr.name ?? "Ponteira"}: clique para selecionar e Delete para remover (ou clique com o botão direito)`;
     const at = (p: Point | null | undefined, tag: string) =>
       p &&
       marks.push(
-        <g key={`${pr.id}${tag}`} transform={`translate(${p[0] * GRID},${p[1] * GRID})`}>
+        <g
+          key={`${pr.id}${tag}`}
+          data-probe={pr.id}
+          className={chosen ? "probe-mark sel" : "probe-mark"}
+          transform={`translate(${p[0] * GRID},${p[1] * GRID})`}
+        >
+          <title>{hint}</title>
+          {chosen && <circle cy={-9} r={11} className="probe-halo" />}
           <path d="M0 0 L-6 -14 L6 -14 Z" fill={color} stroke="none" />
           <text y={-17} textAnchor="middle" fontSize={10} fill={color}>
             {tag}
@@ -697,7 +715,14 @@ export function SchematicEditor({
         const pp = pinPositions(c, library[c.kind]);
         const pin: Point = (pr.pin ? pp[pr.pin] : undefined) ?? [c.x, c.y];
         marks.push(
-          <g key={pr.id} transform={`translate(${pin[0] * GRID},${pin[1] * GRID})`}>
+          <g
+            key={pr.id}
+            data-probe={pr.id}
+            className={chosen ? "probe-mark sel" : "probe-mark"}
+            transform={`translate(${pin[0] * GRID},${pin[1] * GRID})`}
+          >
+            <title>{hint}</title>
+            {chosen && <circle r={11} className="probe-halo" />}
             <circle r={7} fill="none" stroke={color} strokeWidth={2} />
             <text y={-11} textAnchor="middle" fontSize={10} fill={color}>
               {pr.kind === "i" ? "I" : "P"}
@@ -764,6 +789,16 @@ export function SchematicEditor({
         onWheel={onWheel}
         onContextMenu={(e) => {
           e.preventDefault();
+          // right click on a probe mark removes that probe
+          const probeId = (e.target as Element)
+            .closest?.("[data-probe]")
+            ?.getAttribute("data-probe");
+          if (probeId && !wire) {
+            onChange(removeProbe(sch, probeId));
+            if (selection?.kind === "probe" && selection.id === probeId) setSelection(null);
+            onNotice?.("Ponteira removida");
+            return;
+          }
           if (wire && preview) finishWire(preview.slice(0, -1));
           else setTool({ kind: "select" });
         }}

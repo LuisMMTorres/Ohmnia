@@ -78,3 +78,28 @@ export function removeScope(sch: Schematic): Schematic {
     probes: sch.probes.filter((p) => !/^bench-scope-ch[1-4]$/.test(p.id)),
   };
 }
+
+/** Remove one probe; an oscilloscope channel probe also unplugs that channel's leads. */
+export function removeProbe(sch: Schematic, id: string): Schematic {
+  const channel = /^bench-scope-ch([1-4])$/.exec(id);
+  if (channel) return disconnectScope(sch, Number(channel[1]));
+  return { ...sch, probes: sch.probes.filter((p) => p.id !== id) };
+}
+
+/** Probes that feed a bench power supply's display (voltage and current drawn). */
+export function isSupplyProbe(sch: Schematic, id: string): boolean {
+  return sch.components.some(
+    (c) =>
+      c.params.bench_id &&
+      (id === `${c.params.bench_id}-i${c.params.bench_channel}` ||
+        id === `${c.params.bench_id}-v${c.params.bench_channel}`),
+  );
+}
+
+/** Remove every probe placed by the user and unplug the oscilloscope channels. The probes of
+ * the bench power supplies stay: without them the supply display shows no reading. */
+export function removeAllProbes(sch: Schematic): Schematic {
+  let out = sch;
+  for (const p of sch.probes) if (!isSupplyProbe(sch, p.id)) out = removeProbe(out, p.id);
+  return out;
+}
