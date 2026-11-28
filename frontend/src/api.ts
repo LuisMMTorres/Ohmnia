@@ -1364,4 +1364,9 @@ export const breadboardApi = {
     }),
   guide: (schematic: Schematic) =>
     request<Step[]>("/breadboard/guide", { method: "POST", body: JSON.stringify({ schematic }) }),
+  /** Printable assembly guide: bill of materials, both drawings and the bench steps. */
+  assemblyGuide: (
+    body: { schematic: Schematic; schematic_svg: string | null; breadboard_svg: string | null },
+    format: "html" | "pdf",
+  ) => postBlob(`/breadboard/assembly-guide.${format}`, body),
 };

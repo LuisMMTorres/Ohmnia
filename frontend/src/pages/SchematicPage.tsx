@@ -50,6 +50,7 @@ import { InteractiveBench } from "../breadboard/InteractiveBench";
 import type { PlotData } from "../api";
 import { nextRef } from "../schematic/geometry";
 import { autoWire } from "../schematic/editing";
+import { offscreen, pickBreadboard, pickSchematic } from "../schematic/assemblyGuide";
 import { glowFrom, glowText } from "../schematic/indicators";
 import {
   MANUAL_SWITCH_KINDS,
@@ -622,6 +623,61 @@ export function SchematicWorkspace({
       setError((e as Error).message);
     }
   };
+  // assembly guide: bill of materials, schematic, breadboard and the steps, for the bench
+  const [guideBusy, setGuideBusy] = useState(false);
+  const makeGuide = async (format: "html" | "pdf") => {
+    setGuideBusy(true);
+    setError(null);
+    try {
+      const placed = sch.breadboard?.parts.some((p) => Object.keys(p.legs).length > 0);
+      // a board never assembled: draw the automatic assembly, as the server does for the steps
+      const assembled = placed
+        ? sch
+        : { ...sch, breadboard: (await breadboardApi.auto(sch)).breadboard };
+      const spec = bbSpec ?? (await breadboardApi.spec());
+      const parts = resolved ?? (await breadboardApi.resolve(sch));
+      const noop = () => {};
+      const schematicSvg = await offscreen(
+        <SchematicEditor
+          schematic={sch}
+          library={symbols}
+          tool={{ kind: "select" }}
+          setTool={noop}
+          selection={null}
+          setSelection={noop}
+          onChange={noop}
+          probeColors={probeColors}
+          pinNumbers={pinNumbers}
+        />,
+        pickSchematic,
+      );
+      const breadboardSvg = await offscreen(
+        <BreadboardView
+          schematic={assembled}
+          onChange={noop}
+          spec={spec}
+          resolved={parts}
+          readOnly
+          library={symbols}
+        />,
+        pickBreadboard,
+      );
+      const blob = await breadboardApi.assemblyGuide(
+        { schematic: sch, schematic_svg: schematicSvg, breadboard_svg: breadboardSvg },
+        format,
+      );
+      download(blob, `${slug(sch.title)}-guia-de-montagem.${format}`);
+      setNotice(
+        placed
+          ? "Guia de montagem gerado."
+          : "Guia de montagem gerado com a montagem automática (a protoboard ainda estava vazia).",
+      );
+    } catch (e) {
+      setError(`Guia de montagem: ${(e as Error).message}`);
+    } finally {
+      setGuideBusy(false);
+    }
+  };
   const exportKicad = async () => {
     try {
       download(await schematicApi.kicad(sch), `${slug(sch.title)}.net`);
@@ -792,6 +848,20 @@ export function SchematicWorkspace({
             >
               KiCad
             </button>
+            <select
+              aria-label="Gerar guia de montagem"
+              title="Documento para a bancada: lista de materiais com as peças reais, esquemático, desenho da protoboard e ligações passo a passo"
+              value=""
+              disabled={guideBusy || !sch.components.length}
+              onChange={(e) => {
+                const format = e.target.value;
+                if (format === "pdf" || format === "html") void makeGuide(format);
+              }}
+            >
+              <option value="">{guideBusy ? "Gerando guia…" : "Guia de montagem…"}</option>
+              <option value="pdf">Guia de montagem (PDF)</option>
+              <option value="html">Guia de montagem (HTML, imprimível)</option>
+            </select>
             <button className="secondary" onClick={undo} disabled={!past.length} title="Ctrl+Z">
               Desfazer
             </button>

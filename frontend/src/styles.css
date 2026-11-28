@@ -2099,3 +2099,21 @@ svg.ladder .ld-comment {
 .bb-pin-number {
   font-weight: 600;
 }
+
+/* assembly guide: drawings rendered off screen in the light colours, for white paper */
+@media (prefers-color-scheme: dark) {
+  .guide-capture .wire {
+    stroke: #1b5e20;
+  }
+  .guide-capture .junctions circle {
+    fill: #1b5e20;
+    stroke: none;
+  }
+  .guide-capture .netlabel text {
+    fill: #6a1b9a;
+  }
+  .guide-capture .netlabel path,
+  .guide-capture .netlabel line {
+    stroke: #6a1b9a;
+  }
+}

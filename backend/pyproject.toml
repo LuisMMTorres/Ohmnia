@@ -114,5 +114,10 @@ forbidden_modules = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["circuitos.datasheets.*", "circuitos.reports.bom", "circuitos.reports.pdf"]
+module = [
+    "circuitos.datasheets.*",
+    "circuitos.reports.assembly",
+    "circuitos.reports.bom",
+    "circuitos.reports.pdf",
+]
 disallow_untyped_calls = false
