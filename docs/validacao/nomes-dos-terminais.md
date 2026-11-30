@@ -1,7 +1,7 @@
 # Nome dos terminais nos encapsulamentos e no esquemático — para revisão
 
 Pedido de 2026-11-30: mostrar o **nome de cada terminal junto do número** em todos os
-componentes (painel "Encapsulamento real", protoboard) e indicar os terminais nos símbolos do
+componentes (painel "Encapsulamento real") e indicar os terminais nos símbolos do
 esquemático (TBJ B/C/E, MOSFET G/D/S, diodo A/K, SCR A/K/G, TRIAC MT1/MT2/G...).
 
 ## O que mudou
@@ -13,8 +13,9 @@ esquemático (TBJ B/C/E, MOSFET G/D/S, diodo A/K, SCR A/K/G, TRIAC MT1/MT2/G...)
 2. **Painel "Encapsulamento real"** (esquemático, protoboard e Biblioteca): o desenho mostra
    número e nome curto de cada perna ("1 G  2 D  3 S") e, embaixo, uma tabela com o nome
    completo do datasheet ("pino 1 — Gate").
-3. **Protoboard**: as pernas mostram número **e** nome (antes, só o número). As peças em linha
-   (TO-92, TO-220...) mostram sempre; os CIs (DIP), ao clicar na peça, para não cobrir os furos.
+3. **Protoboard**: continua só com os números das pernas (pedido do usuário em 2026-11-30: os
+   nomes ficam no esquemático e na descrição da peça). Ao clicar na peça, o painel lateral mostra
+   o desenho com os nomes e a tabela.
 4. **Esquemático**: letra do terminal ao lado de cada ligação dos semicondutores discretos
    (B/C/E, G/D/S, G/C/E, A/K, A/K/G, MT1/MT2/G), sempre na vertical certa, mesmo com a peça
    girada. Com peça do catálogo de pinagem conhecida, o número do pino aparece junto ("G 1").
@@ -55,7 +56,8 @@ não transcrita"; no esquemático elas já mostram as letras dos terminais, só 
    "1 G 2 D 3 S" e tabela; o link "datasheet" abre o PDF na página indicada.
 2. Simulador → coloque um transistor, MOSFET, diodo, SCR ou TRIAC: as letras aparecem nas
    ligações; escolha a peça do catálogo e o número do pino aparece junto.
-3. Protoboard → "Montar automaticamente": cada perna mostra número e nome.
+3. Protoboard → "Montar automaticamente": as pernas mostram só o número; clique na peça para
+   ver os nomes no painel.
 
 Testes: `tests/unit/components/test_pinout_names.py` (toda pinagem nomeia cada perna do seu
 encapsulamento e cita página e local) e `tests/unit/breadboard/test_unverified_pinout.py`

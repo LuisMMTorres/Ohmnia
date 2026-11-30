@@ -1308,6 +1308,7 @@ export function BreadboardView({
                   selected={sel?.kind === "part" && sel.ref === p.ref}
                   bad={badRefs.has(p.ref)}
                   showLabels={(sel?.kind === "part" && sel.ref === p.ref) || pkg.style === "inline"}
+                  numbersOnly
                   color={GLOW_COLORS[comp?.params.color ?? ""]}
                   glow={glows?.[p.ref]}
                   pressed={switchState}
@@ -1368,6 +1369,7 @@ export function BreadboardView({
                 view={views[ghost.ref]}
                 refName={ghost.ref}
                 showLabels
+                numbersOnly
               />
             </g>
           )}
