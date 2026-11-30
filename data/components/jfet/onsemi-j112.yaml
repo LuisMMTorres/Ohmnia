@@ -16,6 +16,12 @@ datasheets:
   document_number: J111/D
   revision: Rev. 2, March 2006
   sha256: 26966aed1bfb7aeb353fd83f157b09afb78c9ae2627b8b7884e3cb14de528d34
+- id: onsemi-j112-pinagem
+  manufacturer: "onsemi"
+  document_number: "J111/D"
+  revision: "Rev. 2, March 2006"
+  url: https://www.onsemi.com/download/data-sheet/pdf/j111-d.pdf
+  sha256: b2811a5a602fe79478d03f2ca3ff3aef10f8efc807a81d0789a5212745da5866
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -80,3 +86,24 @@ parameters:
     conditions: {VDS: 15 V}
     status: extraido
     source: {page: 2, location: Electrical characteristics - Zero-Gate-Voltage Drain Current linha J112, excerpt: "(VDS = 15 Vdc) J112 IDSS Min 5.0 mAdc"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "DRAIN"
+    role: d
+  - pin: "2"
+    name: "SOURCE"
+    role: s
+  - pin: "3"
+    name: "GATE"
+    role: g
+  source:
+    datasheet_id: onsemi-j112-pinagem
+    page: 6
+    location: "TO-92 case 29-11, STYLE 5 (página 1); lista de estilos: PIN 1 DRAIN, 2 SOURCE, 3 GATE"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."

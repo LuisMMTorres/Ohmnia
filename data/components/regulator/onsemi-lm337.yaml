@@ -15,6 +15,12 @@ datasheets:
   revision: Rev. 11, October 2021
   url: https://www.onsemi.com/pdf/datasheet/lm337-d.pdf
   sha256: 75dba59d0e3c4aac28490a6752aa6ac8ac62622556c19f8c8a4b4aa99dc18a09
+- id: onsemi-lm337-pinagem
+  manufacturer: "onsemi"
+  document_number: "LM337/D"
+  revision: "Rev. 11, October 2021"
+  url: https://www.onsemi.com/pdf/datasheet/lm337-d.pdf
+  sha256: 152815be84b40005aa80902a0091449fb3782acbac7d7cdf7d633d089a118567
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -126,3 +132,21 @@ parameters:
 per_part: {}
 parts:
   LM337T: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "Adjust"
+  - pin: "2"
+    name: "Vin"
+  - pin: "3"
+    name: "Vout"
+  source:
+    datasheet_id: onsemi-lm337-pinagem
+    page: 1
+    location: "TO-220 (T suffix): Pin 1. Adjust, 2. Vin, 3. Vout; heatsink surface connected to Pin 2"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A aba é a entrada (Vin). O simulador ainda não tem símbolo de regulador: pinagem para consulta."

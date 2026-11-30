@@ -370,3 +370,24 @@ parameters:
       location: Characteristics - gate-controlled turn-on time
       excerpt: 'tgt ITM = 12 A; VD = 600 V; IG = 0.1 A: typ 2 µs'
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "T1 (main terminal 1)"
+    role: mt1
+  - pin: "2"
+    name: "T2 (main terminal 2)"
+    role: mt2
+  - pin: "3"
+    name: "G (gate)"
+    role: g
+  source:
+    datasheet_id: ds1
+    page: 2
+    location: "5. Pinning information, Table 2: 1 T1 (main terminal 1), 2 T2 (main terminal 2), 3 G (gate)"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A base de montagem (aba) é T2."

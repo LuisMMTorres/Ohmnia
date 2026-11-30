@@ -16,6 +16,12 @@ datasheets:
   revision: Rev. 30, January 2024
   url: https://www.onsemi.com/pdf/datasheet/lm2931-d.pdf
   sha256: a9a868967bed04aa444a3dcb32358c2fafc6f31661374705c20e3765b6a5ae51
+- id: onsemi-lm2931-5-pinagem
+  manufacturer: "onsemi"
+  document_number: "LM2931/D"
+  revision: "Rev. 30, January 2024"
+  url: https://www.onsemi.com/pdf/datasheet/lm2931-d.pdf
+  sha256: 9b3d8e5c504533cc53a0f852bf0d026e03abc6b5d874f9aa5dbd96a5fef3c4de
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -151,3 +157,21 @@ parameters:
 per_part: {}
 parts:
   LM2931T-5.0G: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "Input"
+  - pin: "2"
+    name: "Ground"
+  - pin: "3"
+    name: "Output"
+  source:
+    datasheet_id: onsemi-lm2931-5-pinagem
+    page: 1
+    location: "FIXED OUTPUT VOLTAGE, TO-220 (T suffix): Pin 1. Input, 2. Ground, 3. Output"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. O simulador ainda não tem símbolo de regulador: pinagem para consulta."

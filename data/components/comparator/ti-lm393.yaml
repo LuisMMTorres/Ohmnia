@@ -17,6 +17,12 @@ datasheets:
   document_number: SLCS005AH
   revision: OCTOBER 1979 - REVISED APRIL 2025
   sha256: a1f63934820e27c1f345a4d2c01c46fa2d58591df0f406a1bfca0fe97d8731bb
+- id: ti-lm393-pinagem
+  manufacturer: "Texas Instruments"
+  document_number: "SLCS005AH"
+  revision: "OCTOBER 1979 - REVISED APRIL 2025 (cópia baixada em 2026-11-30)"
+  url: https://www.ti.com/lit/ds/symlink/lm393.pdf
+  sha256: e33bb00f97fc2cf34271a8bd99906575280061ad1f7fa5e5d589a5e4cb94cd0e
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -151,3 +157,31 @@ parameters:
       location: Switching characteristics 5.11 - response time, 100 mV step with 5 mV overdrive
       excerpt: Response time RL to 5V through 5.1kΩ, CL = 15pF, 100mV input step with 5mV overdrive 1.3 µs
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dip-8
+  pins:
+  - pin: "1"
+    name: "1OUT"
+  - pin: "2"
+    name: "1IN–"
+  - pin: "3"
+    name: "1IN+"
+  - pin: "4"
+    name: "GND"
+  - pin: "5"
+    name: "2IN+"
+  - pin: "6"
+    name: "2IN–"
+  - pin: "7"
+    name: "2OUT"
+  - pin: "8"
+    name: "VCC"
+  source:
+    datasheet_id: ti-lm393-pinagem
+    page: 3
+    location: "Table 4-1 Pin Functions, coluna SOIC, VSSOP, PDIP"
+  status: extraido
+  note: "O simulador ainda não tem símbolo de comparador: pinagem para consulta."

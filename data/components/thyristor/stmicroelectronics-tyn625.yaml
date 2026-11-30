@@ -17,6 +17,12 @@ datasheets:
   revision: Rev 8, February 2012
   url: https://www.farnell.com/datasheets/1533263.pdf
   sha256: 3841a88aa0d7241a048f093fa827ead73ed1915070ce3c848f63ff57df226c22
+- id: stmicroelectronics-tyn625-pinagem
+  manufacturer: "STMicroelectronics"
+  document_number: "TN2540, TXN625, TYN625, TYN825, TYN1225 (DocID 7478)"
+  revision: "versão baixada em 2026-11-30"
+  url: https://www.st.com/resource/en/datasheet/tyn625.pdf
+  sha256: 611af89aa89263d52a8fc02f34704c5f5f05b958f50a03d01ebc601f41a3307d
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -157,3 +163,24 @@ parameters:
     unit: V/us
     status: extraido
     source: {page: 2, location: Table 3 Electrical characteristics - dV/dt (VD = 67% VDRM, gate open, Tj = 125 °C), excerpt: "dV/dt MIN. 1500 V/µs"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "K"
+    role: k
+  - pin: "2"
+    name: "A"
+    role: a
+  - pin: "3"
+    name: "G"
+    role: g
+  source:
+    datasheet_id: stmicroelectronics-tyn625-pinagem
+    page: 1
+    location: "Desenho TO-220AB: terminais K, A, G da esquerda para a direita; aba = A"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A ST não numera os pinos: a numeração 1-2-3 segue a ordem K, A, G do desenho. A aba é o anodo."

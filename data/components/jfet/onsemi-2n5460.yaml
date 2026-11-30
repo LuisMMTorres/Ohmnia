@@ -109,3 +109,24 @@ parameters:
     conditions: {VDS: 15 V}
     status: extraido
     source: {page: 3, location: Small-Signal - Reverse Transfer Capacitance (VDS = 15 V, VGS = 0, f = 1 MHz), excerpt: "Crss 1.0 2.0 pF"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "SOURCE"
+    role: s
+  - pin: "2"
+    name: "DRAIN"
+    role: d
+  - pin: "3"
+    name: "GATE"
+    role: g
+  source:
+    datasheet_id: ds1
+    page: 6
+    location: "TO-92 case 29, STYLE 7 (página 2): PIN 1 SOURCE, 2 DRAIN, 3 GATE"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."

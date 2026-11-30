@@ -307,3 +307,24 @@ parts:
       source:
         page: 2
         location: Maximum ratings — peak repetitive off-state voltage, MAC97A8
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "Main Terminal 1"
+    role: mt1
+  - pin: "2"
+    name: "Gate"
+    role: g
+  - pin: "3"
+    name: "Main Terminal 2"
+    role: mt2
+  source:
+    datasheet_id: onsemi-mac97
+    page: 2
+    location: "PIN ASSIGNMENT (TO-92 case 029, style 12): 1 Main Terminal 1, 2 Gate, 3 Main Terminal 2"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."

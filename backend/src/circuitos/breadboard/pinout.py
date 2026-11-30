@@ -352,6 +352,11 @@ def resolve(comp: Component, record: ComponentRecord | None) -> Resolved:
     if po is not None and po.status == "a_verificar":
         r.package = po.package if po.package in PACKAGES else _generic(comp).package
         r.status = po.status
+        if po.package in PACKAGES:
+            # the names are shown (with the warning below), but nothing is wired or checked
+            r.labels = {p.pin: p.name for p in po.pins}
+        if po.note:
+            r.notes.append(po.note)
         r.notes.append(
             f"{record.part_number}: pinagem marcada como a verificar. "
             "As pernas ficam sem ligação automática e fora da conferência; "

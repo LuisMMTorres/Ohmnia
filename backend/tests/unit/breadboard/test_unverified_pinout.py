@@ -37,3 +37,13 @@ def test_unverified_zener_pinout_is_not_used_or_certified():
     report = check(ref, omitted)
     assert not report.ok
     assert any(i.kind == "sem_pinagem" and "Z1" in i.refs for i in report.issues)
+
+
+def test_unverified_pinout_shows_the_names_but_wires_nothing():
+    path = Path(__file__).parents[4] / "data/components/mosfet/diodes-bs250.yaml"
+    (record,) = load_records_file(path)
+    assert record.pinout is not None and record.pinout.status == "a_verificar"
+    part = resolve(Component(id="m", ref="M1", kind="pmos", x=0, y=0), record)
+    assert part.labels == {"1": "D (Drain)", "2": "G (Gate)", "3": "S (Source)"}
+    assert part.origin == "sem_pinagem" and not part.pinmap and not part.checkable
+    assert any("a verificar" in n for n in part.notes)

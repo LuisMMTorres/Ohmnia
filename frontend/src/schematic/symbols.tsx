@@ -1,6 +1,6 @@
 /** SVG drawings of the library symbols, in local coordinates (grid units × GRID px). */
 import type { ReactNode } from "react";
-import { GRID, pinDefs } from "./geometry";
+import { GRID, pinDefs, pinPositions } from "./geometry";
 import { switchPosition, switchText, stateDefault } from "./switches";
 import type { Component, SymbolDef } from "./types";
 
@@ -965,4 +965,72 @@ export function valueText(c: Component, sym: SymbolDef | undefined): string {
   if (c.kind === "subckt") return "";
   if (c.params.model) return c.params.model;
   return "";
+}
+
+// Terminal letters of the discrete semiconductors, as printed next to their symbols in the
+// textbooks and datasheets (B/C/E, G/D/S, A/K, A/K/G, MT1/MT2/G).
+const TERMINALS: Record<string, Record<string, string>> = {
+  npn: { b: "B", c: "C", e: "E" },
+  pnp: { b: "B", c: "C", e: "E" },
+  igbt: { g: "G", c: "C", e: "E" },
+  nmos: { g: "G", d: "D", s: "S" },
+  pmos: { g: "G", d: "D", s: "S" },
+  njf: { g: "G", d: "D", s: "S" },
+  pjf: { g: "G", d: "D", s: "S" },
+  diode: { a: "A", k: "K" },
+  zener: { a: "A", k: "K" },
+  led: { a: "A", k: "K" },
+  scr: { a: "A", k: "K", g: "G" },
+  triac: { mt1: "MT1", mt2: "MT2", g: "G" },
+};
+
+export const hasTerminalLetters = (kind: string) => kind in TERMINALS;
+
+/**
+ * Letter of each terminal of a discrete part beside its lead, upright whatever the rotation,
+ * with the package pin number of the chosen catalogue part when its pinout is known
+ * ("G 1": gate on pin 1).
+ */
+export function TerminalLetters({
+  c,
+  sym,
+  numbers,
+}: {
+  c: Component;
+  sym: SymbolDef | undefined;
+  numbers?: Record<string, string>;
+}) {
+  const names = TERMINALS[c.kind];
+  if (!names || !sym) return null;
+  const at = pinPositions(c, sym);
+  return (
+    <g className="term-labels" pointerEvents="none">
+      {Object.entries(at).map(([pin, [px, py]]) => {
+        const letter = names[pin];
+        if (!letter) return null;
+        // vertical lead: beside it, a little in from the pin end; horizontal lead: above the
+        // wire just outside the pin end (inside it would run into a transistor's circle)
+        const dx = c.x - px;
+        const dy = c.y - py;
+        const horizontal = Math.abs(dx) >= Math.abs(dy);
+        const x = px + (horizontal ? -Math.sign(dx) * 0.25 : 0.3);
+        const y = py + (horizontal ? -0.4 : Math.sign(dy) * 0.55);
+        const anchor = !horizontal || dx > 0 ? (horizontal ? "end" : "start") : "start";
+        const num = numbers?.[pin];
+        return (
+          <text
+            key={pin}
+            x={x * GRID}
+            y={y * GRID}
+            textAnchor={anchor}
+            dominantBaseline="central"
+            className="term-label"
+          >
+            {letter}
+            {num && <tspan className="term-num">{` ${num}`}</tspan>}
+          </text>
+        );
+      })}
+    </g>
+  );
 }

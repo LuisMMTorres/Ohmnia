@@ -158,3 +158,21 @@ parameters:
       location: Absolute Maximum Ratings - Storage temperature, Tstg
       excerpt: "Storage temperature, Tstg -65 150 °C"
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "ADJUST"
+  - pin: "2"
+    name: "OUTPUT"
+  - pin: "3"
+    name: "INPUT"
+  source:
+    datasheet_id: ds1
+    page: 5
+    location: "Pin Functions, coluna TO-220: ADJUST 1, OUTPUT 2 e TAB, INPUT 3"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A aba é a saída. O simulador ainda não tem símbolo de regulador: pinagem para consulta."

@@ -17,6 +17,12 @@ datasheets:
   document_number: MOC3043M/D
   revision: Rev. 4, September 2022
   sha256: ce183da340c3179741180c34453249b2f60ca1b12dfac47da037869b0f992ee9
+- id: onsemi-moc3041-pinagem
+  manufacturer: "onsemi"
+  document_number: "MOC3043M/D"
+  revision: "Rev. 4, September 2022 (cópia baixada em 2026-11-30)"
+  url: https://www.onsemi.com/download/data-sheet/pdf/moc3043m-d.pdf
+  sha256: 797aaa8d0673ef2b738900c0c714e2e3ea1c87e62a62dc8134b6a0dd7468dca3
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -65,3 +71,27 @@ attributes:
     value: '1'
     status: extraido
     source: {page: 1, location: Schematic, excerpt: "ANODE CATHODE ... MAIN TERM."}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dip-6
+  pins:
+  - pin: "1"
+    name: "ANODE"
+  - pin: "2"
+    name: "CATHODE"
+  - pin: "3"
+    name: "N/C"
+  - pin: "4"
+    name: "MAIN TERM."
+  - pin: "5"
+    name: "NC (não ligar)"
+  - pin: "6"
+    name: "MAIN TERM."
+  source:
+    datasheet_id: onsemi-moc3041-pinagem
+    page: 1
+    location: "Diagrama esquemático: 1 ANODE, 2 CATHODE, 3 N/C, 4 MAIN TERM., 5 NC* (do not connect), 6 MAIN TERM."
+  status: extraido
+  note: "O pino 5 é o substrato do triac: não ligue. O simulador ainda não tem símbolo de optoacoplador: pinagem para consulta."

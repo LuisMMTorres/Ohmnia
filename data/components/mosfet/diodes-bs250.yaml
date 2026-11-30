@@ -177,3 +177,24 @@ parameters:
       location: Electrical Characteristics - Input Capacitance
       excerpt: Ciss 60 pF, VGS = 0V, VDS = -10V, f = 1.0MHz
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "D (Drain)"
+    role: d
+  - pin: "2"
+    name: "G (Gate)"
+    role: g
+  - pin: "3"
+    name: "S (Source)"
+    role: s
+  source:
+    datasheet_id: ds1
+    page: 1
+    location: "Desenho E-Line (compatível com TO-92): terminais D, G, S"
+  status: a_verificar
+  note: "O desenho do datasheet não numera os pinos nem deixa claro de que lado fica a face plana: a ordem D, G, S está no desenho, mas confira na peça qual ponta é o dreno antes de montar."

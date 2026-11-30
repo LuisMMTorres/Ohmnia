@@ -14,6 +14,12 @@ datasheets:
   revision: Rev. 11, October 2025
   url: https://www.onsemi.com/download/data-sheet/pdf/mur1520-d.pdf
   sha256: 3945c143ca6d804078df2451b9f7e1b0a4ba86c616d54c17779535793196af8b
+- id: onsemi-mur1560-pinagem
+  manufacturer: "onsemi"
+  document_number: "MUR1520/D"
+  revision: "Rev. 11, October 2025"
+  url: https://www.onsemi.com/download/data-sheet/pdf/mur1520-d.pdf
+  sha256: b4d2aa7846a1e61cf670d06e4d4395e38debd622f89c5369fab1e15f7dd8ecb9
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -152,3 +158,21 @@ parameters:
       datasheet_id: onsemi-mur1520-d
       page: 2
       location: Electrical — trr, 1540/1560, IF = 1,0 A, di/dt = 50 A/µs
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220-2
+  pins:
+  - pin: "1"
+    name: "CATHODE"
+    role: k
+  - pin: "3"
+    name: "ANODE"
+    role: a
+  source:
+    datasheet_id: onsemi-mur1560-pinagem
+    page: 9
+    location: "TO-220 two-lead (TO-220AC), STYLE 1: PIN 1 CATHODE, 3 ANODE, 4 CATHODE (aba)"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A aba metálica é o catodo."

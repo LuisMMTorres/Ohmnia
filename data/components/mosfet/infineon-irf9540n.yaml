@@ -15,6 +15,12 @@ datasheets:
   document_number: PD-94790A
   revision: 01/23/04
   sha256: 1154632fb4e57ba48ec035da6857e01fe348f983b37d3a6b7dcc36751773b541
+- id: infineon-irf9540n-pinagem
+  manufacturer: "Infineon"
+  document_number: "IRF9540NPbF"
+  revision: "Rev. 2.1, 2026-07-17"
+  url: https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf9540npbf-datasheet-en.pdf
+  sha256: 98403543626c1e736dc0bb41e41c4c3940eb4d99ca28e14e9ca5ea6f3686e4a6
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -249,3 +255,24 @@ parameters:
     conditions: {IF: 11 A}
     status: extraido
     source: {page: 2, location: Source-Drain Ratings - Reverse Recovery Charge (di/dt = -100A/us), excerpt: "Qrr 830 1200 nC"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "Gate"
+    role: g
+  - pin: "2"
+    name: "Drain"
+    role: d
+  - pin: "3"
+    name: "Source"
+    role: s
+  source:
+    datasheet_id: infineon-irf9540n-pinagem
+    page: 1
+    location: "Símbolo e TO-220: Gate Pin 1, Drain Pin 2, tab, Source Pin 3"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A aba é o dreno. O documento antigo (PD-94790A) não numera os pinos; a numeração vem da revisão atual da Infineon."

@@ -13,6 +13,12 @@ datasheets:
   revision: Rev. 11, October 2024
   url: https://www.onsemi.com/download/data-sheet/pdf/2n5060-d.pdf
   sha256: aa08d0bb0910514617d83acfa5dcf6ebc4a6d15f28ac8d83c89dd84b2a44fa91
+- id: onsemi-2n5060-pinagem
+  manufacturer: "onsemi"
+  document_number: "2N5060/D"
+  revision: "Rev. 11, October 2024"
+  url: https://www.onsemi.com/download/data-sheet/pdf/2n5060-d.pdf
+  sha256: 7f31d5ead4fa423138231b43e0cf3f68ccbc7c5e078d59e49fed0dea4832ecf7
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -348,3 +354,24 @@ parts:
       source:
         page: 2
         location: Electrical characteristics — turn-off time, 2N5064
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "Cathode"
+    role: k
+  - pin: "2"
+    name: "Gate"
+    role: g
+  - pin: "3"
+    name: "Anode"
+    role: a
+  source:
+    datasheet_id: onsemi-2n5060-pinagem
+    page: 1
+    location: "PIN ASSIGNMENT (TO-92 case 29, style 10): 1 Cathode, 2 Gate, 3 Anode"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."
