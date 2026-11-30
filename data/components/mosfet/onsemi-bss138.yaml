@@ -14,6 +14,12 @@ datasheets:
   document_number: BSS138/D
   revision: Rev. 7, April 2024
   sha256: b526741d458af7ca894050acbeae22f21006a0409b5e42a37757af7f4d599a0e
+- id: onsemi-bss138-pinagem
+  manufacturer: "onsemi"
+  document_number: "BSS138/D"
+  revision: "Rev. 7, April 2024"
+  url: https://www.onsemi.com/download/data-sheet/pdf/bss138-d.pdf
+  sha256: 7943c92f99dc880aa4a56c377e601f6df5483f57d05e044e557c2df666a71799
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -194,3 +200,24 @@ parameters:
     conditions: {IS: 0.44 A}
     status: extraido
     source: {page: 3, location: Drain-source diode characteristics - forward voltage, excerpt: "VSD VGS = 0 V, IS = 0.44 A (Note 2) 0.8 1.4 V"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: sot-23
+  pins:
+  - pin: "1"
+    name: "Gate"
+    role: g
+  - pin: "2"
+    name: "Source"
+    role: s
+  - pin: "3"
+    name: "Drain"
+    role: d
+  source:
+    datasheet_id: onsemi-bss138-pinagem
+    page: 1
+    location: "Marking diagram SOT-23-3: 1 Gate, 2 Source, 3 Drain"
+  status: extraido
+  note: "Encapsulamento SMD (SOT-23): não encaixa na protoboard; use uma placa adaptadora."

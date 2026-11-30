@@ -229,6 +229,16 @@ PACKAGES: dict[str, Package] = {
             note="Face plana para a frente; pinos numerados da esquerda para a direita.",
         ),
         Package(
+            "to-18",
+            "TO-18 (metálico)",
+            "inline",
+            ("1", "2", "3"),
+            pitch=1,
+            body="to18",
+            note="Caixa metálica com as pernas em triângulo (a lingueta marca o pino 1); na "
+            "protoboard as três pernas ficam em linha.",
+        ),
+        Package(
             "to-126",
             "TO-126 / TO-225",
             "inline",
@@ -256,6 +266,16 @@ PACKAGES: dict[str, Package] = {
             note="Dois terminais nas posições 1 e 3.",
         ),
         Package(
+            "to-220-5",
+            "TO-220 de 5 pinos / Pentawatt",
+            "inline",
+            ("1", "2", "3", "4", "5"),
+            pitch=1,
+            body="to220",
+            note="Passo real de 1,7 mm com as pernas em dois níveis: desenhadas em linha, uma "
+            "por furo.",
+        ),
+        Package(
             "to-247",
             "TO-247",
             "inline",
@@ -274,6 +294,7 @@ PACKAGES: dict[str, Package] = {
             note="Passo real de 5 mm: pernas abertas para dois furos.",
         ),
         _dip(4),
+        _dip(6),
         _dip(8),
         _dip(14),
         _dip(16),

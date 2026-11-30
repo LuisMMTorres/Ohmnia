@@ -104,3 +104,25 @@ attributes:
     value: Pentawatt (vertical)
     status: extraido
     source: {page: 1, location: Table 1 Device summary, excerpt: "TDA2030AV Pentawatt (vertical)"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220-5
+  pins:
+  - pin: "1"
+    name: "NON INVERTING INPUT"
+  - pin: "2"
+    name: "INVERTING INPUT"
+  - pin: "3"
+    name: "-VS"
+  - pin: "4"
+    name: "OUTPUT"
+  - pin: "5"
+    name: "+VS"
+  source:
+    datasheet_id: ds1
+    page: 2
+    location: "Figure 2. Pin connections (top view); tab connected to pin 3"
+  status: extraido
+  note: "Pentawatt: pernas em dois níveis (desenhadas em linha). A aba é ligada ao pino 3 (−VS). O simulador ainda não tem símbolo de amplificador de áudio: pinagem para consulta."

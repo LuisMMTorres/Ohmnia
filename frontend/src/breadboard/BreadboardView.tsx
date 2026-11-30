@@ -1308,7 +1308,6 @@ export function BreadboardView({
                   selected={sel?.kind === "part" && sel.ref === p.ref}
                   bad={badRefs.has(p.ref)}
                   showLabels={(sel?.kind === "part" && sel.ref === p.ref) || pkg.style === "inline"}
-                  numbersOnly
                   color={GLOW_COLORS[comp?.params.color ?? ""]}
                   glow={glows?.[p.ref]}
                   pressed={switchState}
@@ -1418,6 +1417,9 @@ export function BreadboardView({
               </h3>
               {pkgs[selPart.package] && (
                 <PackagePreview pkg={pkgs[selPart.package]!} view={selView} />
+              )}
+              {pkgs[selPart.package] && (
+                <PinTable view={selView} pins={pkgs[selPart.package]!.pins} />
               )}
               <PinoutSource view={selView} />
               <PartCharacteristics
@@ -1664,6 +1666,24 @@ function placeHint(pkg: PackageSpec | undefined): string {
 }
 
 /** Where the pinout came from: datasheet page, generic labels or missing. */
+/** Number and name of each leg, as in the datasheet (shown under the package drawing). */
+export function PinTable({ view, pins }: { view: PartView; pins: readonly string[] }) {
+  const rows = pins.filter((p) => view.labels[p] && view.labels[p] !== p);
+  if (!rows.length) return null;
+  return (
+    <table className="params small bb-pin-table">
+      <tbody>
+        {rows.map((p) => (
+          <tr key={p}>
+            <td>{/^\d+$/.test(p) ? `pino ${p}` : p}</td>
+            <td>{view.labels[p]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function PinoutSource({ view }: { view: PartView }) {
   return (
     <div className="small">

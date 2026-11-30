@@ -12,6 +12,12 @@ datasheets:
   revision: Rev. 10, June 2024
   url: https://www.onsemi.com/pdf/datasheet/tip120-d.pdf
   sha256: 924e152035f0f7505d0f31b68650d7a55b33470d72141adcc128acd239ab4a9b
+- id: onsemi-tip120-tip127-pinagem
+  manufacturer: "onsemi"
+  document_number: "TIP120/D"
+  revision: "Rev. 10, June 2024"
+  url: https://www.onsemi.com/pdf/datasheet/tip120-d.pdf
+  sha256: df8e1f1529b146a4cf57f40bbd1bb9d17d34751018084c81e72052e56aea3f3a
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -530,3 +536,24 @@ parts:
     notes:
     - Darlington monolítico com resistores de shunt base-emissor.
     - 'PNP: tensões e correntes em módulo (o datasheet usa sinal negativo).'
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "Base"
+    role: b
+  - pin: "2"
+    name: "Collector"
+    role: c
+  - pin: "3"
+    name: "Emitter"
+    role: e
+  source:
+    datasheet_id: onsemi-tip120-tip127-pinagem
+    page: 1
+    location: "Desenho TO-220AB case 221A, STYLE 1: 1. Base, 2. Collector, 3. Emitter, 4. Collector (aba)"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A aba metálica é o coletor."

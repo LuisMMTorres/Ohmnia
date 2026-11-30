@@ -305,3 +305,24 @@ parts:
       source:
         page: 2
         location: Maximum ratings — peak repetitive off-state voltage, MAC218A10FP
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "Main Terminal 1"
+    role: mt1
+  - pin: "2"
+    name: "Main Terminal 2"
+    role: mt2
+  - pin: "3"
+    name: "Gate"
+    role: g
+  source:
+    datasheet_id: onsemi-mac218a
+    page: 2
+    location: "PIN ASSIGNMENT (TO-220 Full Pack, style 3): 1 Main Terminal 1, 2 Main Terminal 2, 3 Gate"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. Encapsulamento isolado (Full Pack): a parte de trás não é ligada a nenhum terminal."

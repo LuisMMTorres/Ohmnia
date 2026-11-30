@@ -15,6 +15,12 @@ datasheets:
   revision: Rev. 3, March 2007
   url: https://www.onsemi.com/pdf/datasheet/bc556b-d.pdf
   sha256: 510125440f474b6d20d1641954b6f0b7095071553db3ca945145a4d72483471e
+- id: onsemi-bc556b-bc558b-pinagem
+  manufacturer: "onsemi"
+  document_number: "BC556B/D"
+  revision: "Rev. 3, March 2007"
+  url: https://www.onsemi.com/pdf/datasheet/bc556b-d.pdf
+  sha256: 484ae9cf72cf2cf0c2fa507b39404a36929882426a20c2419e3fe29267cc0320
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -756,3 +762,24 @@ parts:
       source:
         page: 2
         location: Electrical characteristics — small-signal current gain, série B
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "COLLECTOR"
+    role: c
+  - pin: "2"
+    name: "BASE"
+    role: b
+  - pin: "3"
+    name: "EMITTER"
+    role: e
+  source:
+    datasheet_id: onsemi-bc556b-bc558b-pinagem
+    page: 8
+    location: "TO-92 case 29, STYLE 17 (página 1); lista de estilos: PIN 1 COLLECTOR, 2 BASE, 3 EMITTER"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."

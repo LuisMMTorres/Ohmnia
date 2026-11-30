@@ -15,6 +15,12 @@ datasheets:
   revision: Rev. 4, April 2026
   url: https://www.onsemi.com/download/data-sheet/pdf/fgh40n60smd-d.pdf
   sha256: 93254f785df2e493e095838545dee4bd7a376870c090af4a06a18bfa72171de1
+- id: onsemi-fgh40n60smd-pinagem
+  manufacturer: "onsemi"
+  document_number: "FGH40N60SMD/D"
+  revision: "Rev. 4, April 2026"
+  url: https://www.onsemi.com/download/data-sheet/pdf/fgh40n60smd-d.pdf
+  sha256: 6a98d0a9a162dab80205435c07951e124a63f64605440fe96d87e3b347e07a21
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -409,3 +415,24 @@ parameters:
       datasheet_id: onsemi-fgh40n60smd
       page: 3
       location: Diode — Qrr, TC = 25 °C
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-247
+  pins:
+  - pin: "1"
+    name: "G (Gate)"
+    role: g
+  - pin: "2"
+    name: "C (Collector)"
+    role: c
+  - pin: "3"
+    name: "E (Emitter)"
+    role: e
+  source:
+    datasheet_id: onsemi-fgh40n60smd-pinagem
+    page: 1
+    location: "Desenho TO-247-3LD (case 340CK), visto por trás: E, C, G; COLLECTOR (FLANGE)"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. O datasheet não numera os pinos: a numeração 1-2-3 segue a ordem G, C, E vista pela frente. A flange é o coletor."

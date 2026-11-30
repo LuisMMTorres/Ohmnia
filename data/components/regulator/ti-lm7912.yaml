@@ -182,3 +182,21 @@ parameters:
       location: Absolute Maximum Ratings - Storage Temperature Range
       excerpt: "Storage Temperature Range −65°C to +150°C"
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "GROUND"
+  - pin: "2"
+    name: "INPUT"
+  - pin: "3"
+    name: "OUTPUT"
+  source:
+    datasheet_id: ds1
+    page: 1
+    location: "Figure 1. TO-220 Package, Front View: OUTPUT, INPUT, GROUND (desenho deitado, sem números)"
+  status: a_verificar
+  note: "O datasheet mostra o TO-220 deitado e sem números de pino: a ordem GROUND, INPUT, OUTPUT da esquerda para a direita (face para a frente, terminais para baixo) é a leitura do desenho; confira antes de montar. O simulador ainda não tem símbolo de regulador: pinagem para consulta."

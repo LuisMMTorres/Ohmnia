@@ -101,3 +101,27 @@ attributes:
       page: 1
       location: título e Description
       excerpt: "Optocoupler, Phototransistor Output, with Base Connection"
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dip-6
+  pins:
+  - pin: "1"
+    name: "A (anodo)"
+  - pin: "2"
+    name: "C (catodo)"
+  - pin: "3"
+    name: "NC"
+  - pin: "4"
+    name: "E (emissor)"
+  - pin: "5"
+    name: "C (coletor)"
+  - pin: "6"
+    name: "B (base)"
+  source:
+    datasheet_id: ds1
+    page: 1
+    location: "Diagrama de pinos: A 1, C 2, NC 3, E 4, C 5, B 6"
+  status: extraido
+  note: "O simulador ainda não tem símbolo de optoacoplador: pinagem para consulta."

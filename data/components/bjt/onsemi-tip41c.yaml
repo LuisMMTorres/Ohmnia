@@ -128,3 +128,24 @@ parameters:
     conditions: {IC: 500 mA, VCE: 10 V}
     status: extraido
     source: {page: 2, location: Electrical characteristics - Current Gain Bandwidth Product, excerpt: "VCE = 10 V, IC = 500 mA, f = 1 MHz  3.0 MHz"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "Base"
+    role: b
+  - pin: "2"
+    name: "Collector"
+    role: c
+  - pin: "3"
+    name: "Emitter"
+    role: e
+  source:
+    datasheet_id: ds1
+    page: 1
+    location: "Desenho TO-220: 1.Base 2.Collector 3.Emitter"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A aba metálica é o coletor."

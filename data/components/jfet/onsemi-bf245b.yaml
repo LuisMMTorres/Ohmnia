@@ -113,3 +113,24 @@ parameters:
     conditions: {VDS: 20 V}
     status: extraido
     source: {page: 3, location: Small-signal characteristics - Reverse Transfer Capacitance, excerpt: "(VDS = 20 Vdc, -VGS = 1.0 Vdc, f = 1.0 MHz) Crss 0.7 pF"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "GATE"
+    role: g
+  - pin: "2"
+    name: "SOURCE"
+    role: s
+  - pin: "3"
+    name: "DRAIN"
+    role: d
+  source:
+    datasheet_id: ds1
+    page: 7
+    location: "BF245A/B: case 29-11, STYLE 23 (página 2); lista de estilos: PIN 1 GATE, 2 SOURCE, 3 DRAIN"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."

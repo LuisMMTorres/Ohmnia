@@ -264,3 +264,43 @@ parameters:
       datasheet_id: infineon-ir2110
       page: 3
       location: Static electrical characteristics — IO− (curto, pulso ≤ 10 µs)
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dip-14
+  pins:
+  - pin: "1"
+    name: "LO"
+  - pin: "2"
+    name: "COM"
+  - pin: "3"
+    name: "VCC"
+  - pin: "4"
+    name: "NC"
+  - pin: "5"
+    name: "VS"
+  - pin: "6"
+    name: "VB"
+  - pin: "7"
+    name: "HO"
+  - pin: "8"
+    name: "NC"
+  - pin: "9"
+    name: "VDD"
+  - pin: "10"
+    name: "HIN"
+  - pin: "11"
+    name: "SD"
+  - pin: "12"
+    name: "LIN"
+  - pin: "13"
+    name: "VSS"
+  - pin: "14"
+    name: "NC"
+  source:
+    datasheet_id: infineon-ir2110
+    page: 5
+    location: "Lead Assignments, 14 Lead PDIP (pinos 4, 8 e 14 sem nome no desenho = sem ligação); nomes em Lead Definitions (página 4)"
+  status: extraido
+  note: "O simulador ainda não tem símbolo de driver de porta: pinagem para consulta."

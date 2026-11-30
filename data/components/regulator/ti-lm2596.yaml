@@ -111,3 +111,25 @@ attributes:
     value: TO-220 5 pinos (NDH), TO-263 5 pinos (KTT)
     status: extraido
     source: {page: 1, location: Package Information, excerpt: "NDH (TO-220, 5) ... KTT (TO-263, 5)"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220-5
+  pins:
+  - pin: "1"
+    name: "VIN"
+  - pin: "2"
+    name: "Output"
+  - pin: "3"
+    name: "Ground"
+  - pin: "4"
+    name: "Feedback"
+  - pin: "5"
+    name: "ON/OFF"
+  source:
+    datasheet_id: ds1
+    page: 4
+    location: "Table 6-1. Pin Functions"
+  status: extraido
+  note: "TO-220 de 5 pinos (pernas em dois níveis, desenhadas em linha). A aba é o terra. O simulador ainda não tem símbolo de regulador: pinagem para consulta."

@@ -131,3 +131,31 @@ attributes:
     value: PDIP-8 (P), SOIC-8 (D), VSSOP-8 (DGK)
     status: extraido
     source: {page: 4, location: 6.4 Thermal Information - colunas D (SOIC), DGK (VSSOP), P (PDIP), excerpt: "D (SOIC) DGK (VSSOP) P (PDIP) 8 8 8"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dip-8
+  pins:
+  - pin: "1"
+    name: "GAIN"
+  - pin: "2"
+    name: "–INPUT"
+  - pin: "3"
+    name: "+INPUT"
+  - pin: "4"
+    name: "GND"
+  - pin: "5"
+    name: "VOUT"
+  - pin: "6"
+    name: "VS"
+  - pin: "7"
+    name: "BYPASS"
+  - pin: "8"
+    name: "GAIN"
+  source:
+    datasheet_id: ds1
+    page: 3
+    location: "Table 5-1 Pin Functions"
+  status: extraido
+  note: "O simulador ainda não tem símbolo de amplificador de áudio: pinagem para consulta."
