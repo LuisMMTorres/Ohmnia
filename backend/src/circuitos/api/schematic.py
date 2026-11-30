@@ -24,6 +24,7 @@ from circuitos.schematic.importer import import_netlist
 from circuitos.schematic.library import ANALYSES, SYMBOLS
 from circuitos.schematic.model import Schematic
 from circuitos.schematic.netlist import Netlist, SchematicError, connectivity
+from circuitos.schematic.part_params import fixed_params
 from circuitos.schematic.parts import led_colour
 from circuitos.schematic.runs import SchematicPlan
 from circuitos.schematic.transient import suggest_tran
@@ -194,6 +195,12 @@ class PartOut(BaseModel):
     colour: str | None = None  # LED colour name (catalogue attribute)
     # kind of part (technology, construction) for the picker groups; "" = not stated
     group: str = ""
+    # symbol parameters the datasheet fixes (shown read-only, SPICE notation); None: the part's
+    # model replaces the symbol parameters (semiconductors)
+    fixed: dict[str, str] | None = None
+    # values put in the still-editable fields when the part is chosen (nominal value of a
+    # single-value capacitor, highest tolerance of a series)
+    defaults: dict[str, str] = {}
 
 
 def _num(rec: ComponentRecord, key: str) -> float | None:
@@ -303,6 +310,7 @@ def parts(request: Request, kind: str, text: str | None = None) -> list[PartOut]
                 continue
             summary, colour = _part_summary(r)
             kind_of = part_group(r)
+            fixed, defaults = fixed_params(kind, r)
             found.append(
                 (
                     kind_of.order if kind_of.order >= 0 else 10_000,
@@ -316,6 +324,8 @@ def parts(request: Request, kind: str, text: str | None = None) -> list[PartOut]
                         summary=summary,
                         colour=colour,
                         group=kind_of.label,
+                        fixed=fixed,
+                        defaults=defaults,
                     ),
                 )
             )

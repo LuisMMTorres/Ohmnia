@@ -2118,6 +2118,17 @@ svg.ladder .ld-comment {
   }
 }
 
+/* properties fixed by the datasheet of the chosen part: read-only, set apart from the fields */
+.from-datasheet {
+  color: var(--muted, #5b6b7b);
+}
+.from-datasheet input {
+  border-style: dashed;
+  background: transparent;
+  color: inherit;
+  cursor: default;
+}
+
 /* number and name of each leg under the package drawing */
 .bb-pin-table {
   width: 100%;

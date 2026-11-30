@@ -289,6 +289,11 @@ def _node(nodes: Mapping[str, str], pin: str | None) -> str | None:
 _SERIES_KINDS = {"resistor", "capacitor", "inductor"}
 
 
+# rating of a passive series that the schematic can state when the datasheet gives a range
+_SERIES_RATING = {"resistor": ("P_rated", "W"), "capacitor": ("V_rated", "V"),
+                  "inductor": ("I_rms", "A")}  # fmt: skip
+
+
 def _is_range(rec: ComponentRecord, key: str) -> bool:
     p = rec.parameters.get(key)
     return p is not None and p.min is not None and p.max is not None and p.min != p.max
@@ -308,6 +313,12 @@ def limits_for(
     out: list[Limit] = []
     if rec is None:
         return _generic_limits(comp, nodes, sense)
+    series_rating = _SERIES_RATING.get(comp.kind)
+    if series_rating is not None and (
+        _is_range(rec, series_rating[0]) or _rating(rec, *series_rating) is None
+    ):
+        # the series does not fix this model's rating: the one typed in the schematic, if any
+        out += _generic_limits(comp, nodes, sense)
     for sp in _SPECS.get(comp.kind, lambda: [])():
         if comp.kind in _SERIES_KINDS and _is_range(rec, sp.key):
             continue  # a range over the models of a series: not this part's rating
