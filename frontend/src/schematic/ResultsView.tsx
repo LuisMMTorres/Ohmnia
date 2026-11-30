@@ -7,6 +7,7 @@ import {
   type ComplexForm,
   type Job,
   type Measurements,
+  type PlotData,
   type PlotInfo,
   type SpectrumOut,
   type StatisticsOut,
@@ -207,6 +208,7 @@ export function ResultsView({ job, probeNames, onJobUpdate }: Props) {
                 : TRACE_COLORS[vi % TRACE_COLORS.length];
             out.push({
               key: name,
+              source: data.decimated ? p.name : undefined,
               name: name + suffix,
               unit: v.unit,
               x,
@@ -227,10 +229,82 @@ export function ResultsView({ job, probeNames, onJobUpdate }: Props) {
     };
   }, [job.id, first, shown, selected, mode, form, viewKey]);
 
-  const rawTraces = useMemo(
-    () => (selected.length && loaded.key === viewKey ? loaded.traces : []),
-    [selected.length, loaded, viewKey],
-  );
+  // A long transient is sent decimated (a few thousand points). When the user zooms in, the
+  // zoomed window is fetched again with its own points, so fast edges (PWM, gate drive) are
+  // drawn as edges and not as the slopes between two far-apart samples.
+  const [detail, setDetail] = useState<{
+    key: string;
+    range: [number, number];
+    data: Record<string, PlotData>;
+  } | null>(null);
+  useEffect(() => {
+    if (mode !== "scope" || kind !== "tran" || !zoom || loaded.key !== viewKey) return;
+    const sources = new Map<string, Set<string>>();
+    let full: [number, number] | null = null;
+    for (const t of loaded.traces) {
+      if (!t.source || !t.key) continue;
+      sources.set(t.source, (sources.get(t.source) ?? new Set()).add(t.key));
+      const x0 = t.x[0];
+      const x1 = t.x[t.x.length - 1];
+      if (x0 != null && x1 != null)
+        full = [Math.min(full?.[0] ?? x0, x0), Math.max(full?.[1] ?? x1, x1)];
+    }
+    if (!sources.size || !full) return;
+    // the whole record (or nearly) needs nothing more than what is already loaded
+    if (zoom[1] - zoom[0] >= 0.9 * (full[1] - full[0])) return;
+    if (detail && detail.key === viewKey && sameRange(detail.range, zoom)) return;
+    let cancelled = false;
+    const range = zoom;
+    const timer = window.setTimeout(() => {
+      Promise.all(
+        [...sources].map(async ([plotName, names]) => {
+          const d = await api.plot(job.id, plotName, [...names], form, 4000, range);
+          return [plotName, d] as const;
+        }),
+      )
+        .then((rows) => {
+          if (!cancelled) setDetail({ key: viewKey, range, data: Object.fromEntries(rows) });
+        })
+        .catch(() => undefined); // the decimated view stays
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [mode, kind, zoom, loaded, viewKey, detail, job.id, form]);
+
+  const rawTraces = useMemo(() => {
+    if (!selected.length || loaded.key !== viewKey) return [];
+    if (!detail || detail.key !== viewKey) return loaded.traces;
+    // splice the detailed window into the decimated record (one shared x per plot)
+    const xs = new Map<string, { x: number[]; lo: number; hi: number }>();
+    return loaded.traces.map((t) => {
+      const d = t.source ? detail.data[t.source] : undefined;
+      const wy = d && t.key ? d.traces[t.key]?.values : undefined;
+      const wx = d?.x?.values;
+      if (!t.source || !wy || !wx?.length) return t;
+      let m = xs.get(t.source);
+      if (!m) {
+        const a = wx[0]!;
+        const b = wx[wx.length - 1]!;
+        const lo = t.x.findIndex((v) => v >= a);
+        let hi = t.x.length;
+        while (hi > 0 && t.x[hi - 1]! > b) hi--;
+        const lo2 = lo < 0 ? t.x.length : lo;
+        m = {
+          x: [...t.x.slice(0, lo2), ...wx, ...t.x.slice(Math.max(hi, lo2))],
+          lo: lo2,
+          hi: Math.max(hi, lo2),
+        };
+        xs.set(t.source, m);
+      }
+      return { ...t, x: m.x, y: [...t.y.slice(0, m.lo), ...wy, ...t.y.slice(m.hi)] };
+    });
+  }, [selected.length, loaded, viewKey, detail]);
+  // back to the whole record: the decimated data is enough again
+  useEffect(() => {
+    if (!zoom) setDetail(null);
+  }, [zoom]);
   const traces = useMemo(
     () =>
       rawTraces.map((t) =>
@@ -510,7 +584,7 @@ export function ResultsView({ job, probeNames, onJobUpdate }: Props) {
                 cursors={cursors}
                 onCursor={(c, x) => setCursors((cur) => ({ ...cur, [c]: x }))}
                 onZoom={(r) => setZoom((z) => (sameRange(z, r) ? z : r))}
-                xRange={panels.length > 1 ? zoom : undefined}
+                xRange={zoom}
               />
             </div>
           ))}
@@ -554,8 +628,8 @@ export function ResultsView({ job, probeNames, onJobUpdate }: Props) {
               Exportar figura
             </button>
             <span className="small muted">
-              Clique: cursor A · Shift+clique: cursor B · arraste: zoom · duplo clique: desfaz o
-              zoom
+              Clique: cursor A · Shift+clique: cursor B · arraste: zoom · Ctrl+roda: zoom no tempo ·
+              Shift+roda: zoom vertical · duplo clique: desfaz o zoom
             </span>
           </div>
         </>

@@ -47,7 +47,7 @@ from circuitos.simulation.backend import BatchNgspiceBackend, SharedNgspiceBacke
 from circuitos.simulation.interactive import BenchSessions
 from circuitos.simulation.jobs import Job, JobQueue
 from circuitos.simulation.post import measures
-from circuitos.simulation.post.decimate import minmax_decimate
+from circuitos.simulation.post.decimate import minmax_decimate, window
 from circuitos.simulation.results import Plot, SimulationRequest
 
 API = "/api/v1"
@@ -198,6 +198,8 @@ def plot_data(
     vectors: str | None = Query(default=None, description="Lista separada por vírgulas"),
     max_points: int = Query(default=5000, ge=10, le=2_000_000),
     form: Form = "mag",
+    start: float | None = Query(default=None, description="Início da janela (transitória)"),
+    stop: float | None = Query(default=None, description="Fim da janela (transitória)"),
 ) -> PlotData:
     plot = _plot_or_404(_job_or_404(job_id), plot_name)
     names = split_vectors(vectors) if vectors else [n for n in plot.vectors if n != plot.scale]
@@ -210,8 +212,11 @@ def plot_data(
     x: NDArray[Any] | None
     ys: list[NDArray[Any]]
     if x_vec is not None and plot.kind == "tran":
-        x, ys = minmax_decimate(x_vec.data, [t[0] for t in traces], max_points)
-        decimated = x.size < x_vec.data.size
+        # a zoomed window is sent with its own detail (decimated only inside the window)
+        w = window(np.real(x_vec.data), start, stop)
+        x_all = x_vec.data[w]
+        x, ys = minmax_decimate(x_all, [t[0][w] for t in traces], max_points)
+        decimated = x.size < x_all.size
     else:
         x = x_vec.data if x_vec is not None else None
         ys = [t[0] for t in traces]

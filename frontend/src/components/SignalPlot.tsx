@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { formatEng } from "../format";
+import { PlotFrame, readoutDigits, tickLabels, usePlotController, xTickSpace } from "./plotTools";
 
 export interface Trace {
   name: string;
@@ -27,6 +28,8 @@ interface Props {
   height?: number;
   /** Fixed range of the (first) vertical scale; default: automatic. */
   yRange?: [number, number];
+  /** Base of the file names of the PNG/CSV export. */
+  filename?: string;
 }
 
 // Categorical palette with good contrast on light and dark backgrounds.
@@ -46,8 +49,10 @@ export function SignalPlot({
   traces,
   height = 360,
   yRange,
+  filename,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
+  const tools = usePlotController();
 
   useEffect(() => {
     const el = container.current;
@@ -62,6 +67,7 @@ export function SignalPlot({
             u,
             {
               distr: yLog ? 3 : 1,
+              auto: tools.yAuto(u),
               ...(i === 0 && yRange ? { range: () => yRange as uPlot.Range.MinMax } : {}),
             },
           ]),
@@ -79,8 +85,9 @@ export function SignalPlot({
           stroke: "currentColor",
           grid: { stroke: "rgba(128,128,128,0.2)" },
           // On log axes, label only whole decades (uPlot passes null for unlabelled ticks).
-          values: (_u, splits) =>
-            splits.map((v) => (v == null || (xLog && !isDecade(v)) ? "" : formatEng(v, xUnit, 3))),
+          // On log axes, label only whole decades; digits grow with the zoom so ticks differ.
+          values: (_u, splits) => tickLabels(splits, xUnit, (v) => xLog && !isDecade(v)),
+          ...(xLog ? {} : { space: xTickSpace(xUnit) }),
         },
         ...units.map((unit, i) => ({
           scale: unit || "1",
@@ -89,11 +96,14 @@ export function SignalPlot({
           stroke: "currentColor",
           grid: { show: i === 0, stroke: "rgba(128,128,128,0.2)" },
           values: (_u: uPlot, splits: number[]) =>
-            splits.map((v) => (v == null || (yLog && !isDecade(v)) ? "" : formatEng(v, unit, 3))),
+            tickLabels(splits, unit, (v) => yLog && !isDecade(v)),
         })),
       ],
       series: [
-        { label: xLabel, value: (_u, v) => (v == null ? "—" : formatEng(v, xUnit, 4)) },
+        {
+          label: xLabel,
+          value: (u, v) => (v == null ? "—" : formatEng(v, xUnit, readoutDigits(u, "x"))),
+        },
         ...traces.map((t, i) => ({
           label: t.name,
           scale: t.unit || "1",
@@ -110,17 +120,23 @@ export function SignalPlot({
         })),
       ],
       cursor: { drag: { x: true, y: false } },
+      plugins: [tools.plugin()],
     };
     const data = [x, ...traces.map((t) => t.values)] as uPlot.AlignedData;
     const plot = new uPlot(opts, data, el);
-    const observer = new ResizeObserver(() => plot.setSize({ width: el.clientWidth, height }));
-    observer.observe(el);
+    const detach = tools.install(plot, el, height, {
+      units: [xUnit, ...traces.map((t) => t.unit)],
+    });
     return () => {
-      observer.disconnect();
+      detach();
       plot.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [x, xUnit, xLabel, xLog, yLog, traces, height, yRange?.[0], yRange?.[1]]);
 
-  return <div ref={container} className="signal-plot" />;
+  return (
+    <PlotFrame controller={tools} filename={filename ?? "grafico"}>
+      <div ref={container} className="signal-plot" />
+    </PlotFrame>
+  );
 }
