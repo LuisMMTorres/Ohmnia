@@ -16,6 +16,12 @@ datasheets:
   document_number: 1N5333B/D
   revision: Rev. 19, July 2024
   sha256: 7851bed88079a7574756115bb9ae45fbbf2db993530988dd7b4e59c2cdd36b63
+- id: onsemi-1n5338b-pinagem
+  manufacturer: "onsemi"
+  document_number: "1N5333B/D"
+  revision: "Rev. 19, July 2024 (cópia baixada em 2026-11-30)"
+  url: https://www.onsemi.com/download/data-sheet/pdf/1n5333b-d.pdf
+  sha256: 7b26f2cda4fb589fcd16319c49041685a4641ebd9961dfbb14391fb7fb3f90ad
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -104,3 +110,21 @@ parameters:
     unit: degC
     status: extraido
     source: {page: 1, location: Maximum ratings - Operating and Storage Temperature Range, excerpt: "TJ, Tstg -65 to +200 °C"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: do-201ad
+  pins:
+  - pin: "1"
+    name: "Catodo (faixa)"
+    role: k
+  - pin: "2"
+    name: "Anodo"
+    role: a
+  source:
+    datasheet_id: onsemi-1n5338b-pinagem
+    page: 1
+    location: "Mechanical characteristics — POLARITY: Cathode indicated by polarity band"
+  status: extraido
+  note: "Faixa pintada = catodo. Desenho aproximado (caixa axial 017AA)."

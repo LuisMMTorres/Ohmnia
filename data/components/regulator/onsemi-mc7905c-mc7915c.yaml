@@ -15,6 +15,12 @@ datasheets:
   revision: Rev. 21, October 2021
   url: https://www.onsemi.com/pdf/datasheet/mc7900-d.pdf
   sha256: a24620561147cc1a44d923cf79fc1907c0b692216260d3d230b85c81e3b2c94b
+- id: onsemi-mc7905c-mc7915c-pinagem
+  manufacturer: "onsemi"
+  document_number: "MC7900/D"
+  revision: "Rev. 21, October 2021"
+  url: https://www.onsemi.com/pdf/datasheet/mc7900-d.pdf
+  sha256: 451b71c91dbb38dea7b079500123d2b0ce108d1265e29d3d3826b7470a4429a0
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -297,3 +303,21 @@ parts:
       source:
         page: 6
         location: Output voltage band — lowest |VI| of the specified range, em módulo
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "Ground"
+  - pin: "2"
+    name: "Input"
+  - pin: "3"
+    name: "Output"
+  source:
+    datasheet_id: onsemi-mc7905c-mc7915c-pinagem
+    page: 1
+    location: "TO-220 (T suffix): Pin 1. Ground, 2. Input, 3. Output; heatsink surface connected to Pin 2"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A aba é a entrada. O simulador ainda não tem símbolo de regulador: pinagem para consulta."

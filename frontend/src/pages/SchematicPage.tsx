@@ -33,7 +33,7 @@ import {
   type Schematic,
   type SymbolDef,
 } from "../schematic/types";
-import { BreadboardView, PinoutSource } from "../breadboard/BreadboardView";
+import { BreadboardView, PinTable, PinoutSource } from "../breadboard/BreadboardView";
 import { useBreadboardSpec, useResolved } from "../breadboard/hooks";
 import { SourceControls } from "../schematic/SourceControls";
 import { KindOptions } from "../components/KindOptions";
@@ -71,6 +71,20 @@ import { dropDegenerateWires, upgradeSchematic } from "../schematic/migrate";
 import { WorkspaceSteps, type WorkspaceStep } from "../components/WorkspaceSteps";
 
 const STORAGE = "circuitos.schematic";
+const DISCRETE_KINDS = new Set([
+  "npn",
+  "pnp",
+  "igbt",
+  "nmos",
+  "pmos",
+  "njf",
+  "pjf",
+  "diode",
+  "zener",
+  "led",
+  "scr",
+  "triac",
+]);
 
 function loadSaved(): Schematic {
   try {
@@ -267,7 +281,11 @@ export function SchematicWorkspace({
       if (p.origin !== "datasheet" && p.origin !== "generico") continue;
       const style = styles[p.package ?? ""];
       const ic = p.kind === "opamp" || style === "dip" || (style === "inline" && !!p.labels["1"]);
-      if (!ic || !Object.keys(p.pinmap).every((pin) => /^\d+$/.test(pin))) continue;
+      // discrete parts of the catalogue: the pin number goes beside the terminal letter
+      // (a generic part's numbers are only didactic: none beside its letters)
+      if (DISCRETE_KINDS.has(p.kind) && p.origin !== "datasheet") continue;
+      const discrete = DISCRETE_KINDS.has(p.kind);
+      if (!(ic || discrete) || !Object.keys(p.pinmap).every((pin) => /^\d+$/.test(pin))) continue;
       const byPin: Record<string, string> = {};
       for (const [pkgPin, role] of Object.entries(p.pinmap)) byPin[role] = pkgPin;
       out[p.ref] = byPin;
@@ -2265,6 +2283,7 @@ function SelectedPackage({
         <>
           <p className="small muted">{pkg.label}</p>
           <PackagePreview pkg={pkg} view={view} />
+          <PinTable view={view} pins={pkg.pins} />
         </>
       ) : (
         <p className="small muted">

@@ -14,6 +14,12 @@ datasheets:
   document_number: BC327-FCS/D
   revision: Rev. 2, January 2024
   sha256: afffb7b0264c2a1d3a55dd2876b37e84e865c27ca2867cb1d049da4849ae8ac9
+- id: onsemi-bc327-pinagem
+  manufacturer: "onsemi"
+  document_number: "BC327-FCS/D"
+  revision: "Rev. 2, January 2024"
+  url: https://www.onsemi.com/download/data-sheet/pdf/bc327-d.pdf
+  sha256: 02a35463ce84e2b9530556933b09d0bc9b044f3fa95169d421deb9737831d99e
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -115,3 +121,24 @@ parameters:
     conditions: {VCB: 10 V}
     status: extraido
     source: {page: 2, location: Electrical characteristics - Output Capacitance Cob, excerpt: "Cob VCB = -10 V, IE = 0, f = 1 MHz  Typ 12 pF"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "Collector"
+    role: c
+  - pin: "2"
+    name: "Base"
+    role: b
+  - pin: "3"
+    name: "Emitter"
+    role: e
+  source:
+    datasheet_id: onsemi-bc327-pinagem
+    page: 1
+    location: "Desenho TO-92 3: 1. Collector, 2. Base, 3. Emitter"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."

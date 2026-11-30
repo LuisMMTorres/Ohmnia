@@ -11,7 +11,7 @@ import {
   segmentDistance,
   simplify,
 } from "./geometry";
-import { SymbolBody, valueText, type Glow } from "./symbols";
+import { SymbolBody, TerminalLetters, hasTerminalLetters, valueText, type Glow } from "./symbols";
 import { stateDefault, toggleSwitch } from "./switches";
 import { copyItems, itemsInBox, moveItems, pasteClip, type Clip, type Group } from "./editing";
 import { removeSources } from "../breadboard/instruments";
@@ -860,6 +860,9 @@ export function SchematicEditor({
                     pinNumbers={pinNumbers?.[c.ref]}
                   />
                 </g>
+                {c.id !== "ghost" && (
+                  <TerminalLetters c={c} sym={sym} numbers={pinNumbers?.[c.ref]} />
+                )}
                 {burnt?.[c.ref] && c.id !== "ghost" && (
                   <g className="burnt-mark" pointerEvents="none">
                     <title>{burnt[c.ref]}</title>
@@ -881,23 +884,24 @@ export function SchematicEditor({
                     )}
                   </g>
                 )}
-                {!isGround && c.id !== "ghost" && (
-                  <text
-                    className="ref-text"
-                    x={(c.x + (vertical ? 1.4 : besideSupply ? 1 : 0)) * GRID}
-                    y={(c.y + (vertical ? -0.3 : besideSupply ? -2.2 : -1.5)) * GRID}
-                    textAnchor={vertical || besideSupply ? "start" : "middle"}
-                  >
-                    <tspan className="ref">{c.ref}</tspan>
-                    <tspan
-                      x={(c.x + (vertical ? 1.4 : besideSupply ? 1 : 0)) * GRID}
-                      dy={13}
-                      className="val"
-                    >
-                      {valueText(c, sym)}
-                    </tspan>
-                  </text>
-                )}
+                {!isGround &&
+                  c.id !== "ghost" &&
+                  (() => {
+                    const spot = refSpot(c, sym, vertical, besideSupply);
+                    return (
+                      <text
+                        className="ref-text"
+                        x={spot.x * GRID}
+                        y={spot.y * GRID}
+                        textAnchor={spot.anchor}
+                      >
+                        <tspan className="ref">{c.ref}</tspan>
+                        <tspan x={spot.x * GRID} dy={13} className="val">
+                          {valueText(c, sym)}
+                        </tspan>
+                      </text>
+                    );
+                  })()}
                 {MOTOR_KINDS.has(c.kind) && motion?.[c.ref] && (
                   <text
                     className="sym-motion"
@@ -999,4 +1003,40 @@ export function SchematicEditor({
       </div>
     </div>
   );
+}
+
+/**
+ * Where the designator and value go: beside a vertical part, above an upright op-amp, and for a
+ * three-terminal semiconductor on the side that has no lead (its terminal letters sit by the
+ * leads), otherwise above the symbol.
+ */
+function refSpot(
+  c: Component,
+  sym: SymbolDef | undefined,
+  vertical: boolean,
+  besideSupply: boolean,
+): { x: number; y: number; anchor: "start" | "middle" | "end" } {
+  if (vertical) return { x: c.x + 1.4, y: c.y - 0.3, anchor: "start" };
+  if (besideSupply) return { x: c.x + 1, y: c.y - 2.2, anchor: "start" };
+  if (hasTerminalLetters(c.kind)) {
+    const pins = Object.values(pinPositions(c, sym));
+    const used = (side: "r" | "l" | "t" | "b") =>
+      pins.some(([px, py]) => {
+        const dx = px - c.x;
+        const dy = py - c.y;
+        const horiz = Math.abs(dx) >= Math.abs(dy);
+        return side === "r"
+          ? horiz && dx > 0
+          : side === "l"
+            ? horiz && dx < 0
+            : side === "t"
+              ? !horiz && dy < 0
+              : !horiz && dy > 0;
+      });
+    if (!used("t")) return { x: c.x, y: c.y - 1.5, anchor: "middle" };
+    if (!used("r")) return { x: c.x + 1.8, y: c.y - 0.3, anchor: "start" };
+    if (!used("b")) return { x: c.x, y: c.y + 2.2, anchor: "middle" };
+    if (!used("l")) return { x: c.x - 1.8, y: c.y - 0.3, anchor: "end" };
+  }
+  return { x: c.x, y: c.y - 1.5, anchor: "middle" };
 }

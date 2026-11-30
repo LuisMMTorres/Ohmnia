@@ -354,9 +354,12 @@ def _unit_symbol(quantity: pint.Quantity) -> str:
 
 def _record_from_dict(data: dict[str, object], origin: str) -> ComponentRecord:
     datasheets = data.get("datasheets") or []
+    # A source without ``datasheet_id`` points to the first datasheet: the record's main
+    # document. Further entries (a newer revision used only for the pinout, say) are named
+    # explicitly where they are used.
     default_ds = (
         str(datasheets[0]["id"])
-        if isinstance(datasheets, list) and len(datasheets) == 1 and isinstance(datasheets[0], dict)
+        if isinstance(datasheets, list) and datasheets and isinstance(datasheets[0], dict)
         else None
     )
     data.setdefault("id", str(component_id(str(data["manufacturer"]), str(data["part_number"]))))

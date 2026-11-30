@@ -18,6 +18,12 @@ datasheets:
   revision: Rev 10, July 2007
   url: https://www.farnell.com/datasheets/1723975.pdf
   sha256: 91e179585745382dca193d3ac11c75ac90b44d9682be76fb566ef5f5cde1f923
+- id: stmicroelectronics-bta24-600bw-pinagem
+  manufacturer: "STMicroelectronics"
+  document_number: "DS2112"
+  revision: "Rev 13, July 2024"
+  url: https://www.st.com/resource/en/datasheet/bta24.pdf
+  sha256: bfa056ee3609293abc5a7699810bf124fa0d561811026e556b1622cfdce01aa1
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -151,3 +157,24 @@ parameters:
     unit: V/us
     status: extraido
     source: {page: 2, location: Table 3 Electrical characteristics Snubberless (3 quadrants) - dV/dt (VD = 67% VDRM, gate open, Tj = 125 °C), coluna BW, excerpt: "dV/dt MIN. 500 500 1000 V/µs (BW = 1000)"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "A1"
+    role: mt1
+  - pin: "2"
+    name: "A2"
+    role: mt2
+  - pin: "3"
+    name: "G"
+    role: g
+  source:
+    datasheet_id: stmicroelectronics-bta24-600bw-pinagem
+    page: 1
+    location: "Desenho TO-220AB Ins.: terminais A1, A2, G da esquerda para a direita"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A ST não numera os pinos: a numeração 1-2-3 segue a ordem A1, A2, G do desenho. BTA: aba isolada."

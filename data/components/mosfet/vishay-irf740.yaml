@@ -400,3 +400,24 @@ parameters:
       location: Body diode characteristics - reverse recovery charge
       excerpt: Qrr 3.8 8.2 μC
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-220
+  pins:
+  - pin: "1"
+    name: "GATE"
+    role: g
+  - pin: "2"
+    name: "DRAIN"
+    role: d
+  - pin: "3"
+    name: "SOURCE"
+    role: s
+  source:
+    datasheet_id: ds1
+    page: 1
+    location: "Desenho TO-220AB: terminais G, D, S da esquerda para a direita"
+  status: extraido
+  note: "Com a face com marcação para a frente e os terminais para baixo, o pino 1 fica à esquerda. A aba metálica é o dreno."

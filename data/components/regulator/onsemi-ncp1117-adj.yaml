@@ -16,6 +16,12 @@ datasheets:
   revision: Rev. 31, August 2021
   url: https://www.onsemi.com/pdf/datasheet/ncp1117-d.pdf
   sha256: e2b4731d02a098c3a5e395ac7059e7f0b29328026329ce26212319f0747749ec
+- id: onsemi-ncp1117-adj-pinagem
+  manufacturer: "onsemi"
+  document_number: "NCP1117/D"
+  revision: "Rev. 31, August 2021"
+  url: https://www.onsemi.com/pdf/datasheet/ncp1117-d.pdf
+  sha256: d51e724955aba04f24068464a940c122ac366d60ba191dcc3271e2e116a62ecd
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -143,3 +149,21 @@ parameters:
 per_part: {}
 parts:
   NCP1117DTAG: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dpak
+  pins:
+  - pin: "1"
+    name: "Adjust"
+  - pin: "2"
+    name: "Output"
+  - pin: "3"
+    name: "Input"
+  source:
+    datasheet_id: onsemi-ncp1117-adj-pinagem
+    page: 1
+    location: "Pin: 1. Adjust/Ground, 2. Output, 3. Input; heatsink tab is connected to Pin 2 (versão ajustável: Adjust)"
+  status: extraido
+  note: "Encapsulamento SMD (DPAK/SOT-223): não encaixa na protoboard; a aba é a saída. O simulador ainda não tem símbolo de regulador: pinagem para consulta."

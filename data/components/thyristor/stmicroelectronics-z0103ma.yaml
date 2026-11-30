@@ -18,6 +18,12 @@ datasheets:
   revision: Rev 10, December 2010
   url: https://www.farnell.com/datasheets/1788497.pdf
   sha256: 3d48e50e0ece4128809b28e05ea569cdd005d135b57a78d2395e8d8bc456f28e
+- id: stmicroelectronics-z0103ma-pinagem
+  manufacturer: "STMicroelectronics"
+  document_number: "DS2116"
+  revision: "Rev 14, June 2026"
+  url: https://www.st.com/resource/en/datasheet/z01.pdf
+  sha256: c1ade693d7631ca5fb9221b2bbb3fd2079c85f77ab7151e23d5588830d08836e
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -152,3 +158,24 @@ parameters:
     unit: V/us
     status: extraido
     source: {page: 2, location: Table 2 Electrical characteristics - (dV/dt)c ((dI/dt)c = 0.44 A/ms, Tj = 110 °C), coluna 03, excerpt: "(dV/dt)c MIN. 0.5 1 2 5 V/µs (03 = 0.5)"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "A1"
+    role: mt1
+  - pin: "2"
+    name: "G"
+    role: g
+  - pin: "3"
+    name: "A2"
+    role: mt2
+  source:
+    datasheet_id: stmicroelectronics-z0103ma-pinagem
+    page: 1
+    location: "Desenho TO-92 (straight): terminais A1, G, A2"
+  status: a_verificar
+  note: "O desenho em perspectiva não numera os pinos nem deixa claro o lado da face plana: confira na peça qual ponta é A1 antes de montar."

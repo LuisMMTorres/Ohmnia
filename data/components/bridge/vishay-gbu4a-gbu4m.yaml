@@ -190,3 +190,23 @@ parts:
     VDC: 1000
     IR: {}
     IR@125C: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: sip-4
+  pins:
+  - pin: "1"
+    name: "+"
+  - pin: "2"
+    name: "~"
+  - pin: "3"
+    name: "~"
+  - pin: "4"
+    name: "−"
+  source:
+    datasheet_id: vishay-88614
+    page: 1
+    location: "Case Style GBU: terminais +, ~, ~, −; positive lead by beveled corner"
+  status: extraido
+  note: "O + fica do lado do canto chanfrado. O simulador monta a ponte com quatro diodos: pinagem para consulta."

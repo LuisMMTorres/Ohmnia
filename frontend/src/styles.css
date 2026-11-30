@@ -2128,3 +2128,31 @@ svg.ladder .ld-comment {
   color: inherit;
   cursor: default;
 }
+
+/* number and name of each leg under the package drawing */
+.bb-pin-table {
+  width: 100%;
+  table-layout: auto;
+}
+.bb-pin-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bb-pin-table td:first-child {
+  white-space: nowrap;
+  width: 1%;
+  padding-right: 0.8em;
+}
+
+/* terminal letters of the discrete parts on the schematic (B/C/E, G/D/S, A/K...) */
+.term-label {
+  font-size: 9px;
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+  fill: #1f6f8b;
+  stroke: none;
+}
+.term-label .term-num {
+  font-weight: 400;
+  fill: var(--muted, #667);
+}

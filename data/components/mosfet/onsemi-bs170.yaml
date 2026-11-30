@@ -15,6 +15,12 @@ datasheets:
   revision: Rev. 7, November 2017
   url: https://www.onsemi.com/download/data-sheet/pdf/bs170-d.pdf
   sha256: 8a3e818513852800fd2405cd01e9ae24781f54dcbcb67b654e5bf0c1394a0861
+- id: onsemi-bs170-pinagem
+  manufacturer: "onsemi"
+  document_number: "BS170/D"
+  revision: "Rev. 7, November 2017"
+  url: https://www.onsemi.com/download/data-sheet/pdf/bs170-d.pdf
+  sha256: 1217e0a196947283d1b043d2d7b382303bf29271f22f63a7168d30eedbe16b02
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -140,3 +146,24 @@ parameters:
       location: Electrical characteristics - input capacitance
       excerpt: VDS = 10 Vdc, VGS = 0, f = 1.0 MHz Ciss 60 pF
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "Drain"
+    role: d
+  - pin: "2"
+    name: "Gate"
+    role: g
+  - pin: "3"
+    name: "Source"
+    role: s
+  source:
+    datasheet_id: onsemi-bs170-pinagem
+    page: 1
+    location: "Marking diagram & pin assignment (TO-92 case 29, style 30): 1 Drain, 2 Gate, 3 Source"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."
