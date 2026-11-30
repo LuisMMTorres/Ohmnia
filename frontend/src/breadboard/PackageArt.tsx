@@ -14,6 +14,8 @@ interface Props {
   selected?: boolean;
   bad?: boolean;
   showLabels?: boolean;
+  /** On the board: only the pin numbers; the names are in the schematic and the part's panel. */
+  numbersOnly?: boolean;
   /** Body colour of a LED (its emitted colour). */
   color?: string;
   /** Simulated brightness of a LED (halo around the dome). */
@@ -129,6 +131,7 @@ export function PackageArt({
   selected,
   bad,
   showLabels,
+  numbersOnly,
   color,
   glow,
   pressed,
@@ -399,7 +402,12 @@ export function PackageArt({
             const inLower = pkg.pins.indexOf(pin) < pkg.pins.length / 2;
             dir = [0, inLower ? 1 : -1];
           }
-          // on the board as on the panel: the pin number with the terminal's name
+          if (numbersOnly)
+            return /^\d+$/.test(pin) ? (
+              <LegLabel key={pin} at={at} text={pin} dir={dir} />
+            ) : (
+              <LegLabel key={pin} at={at} text={labelOf(view, pin)} dir={dir} />
+            );
           const name = longPinName(view, pin);
           return name ? (
             <PinNameLabel key={pin} at={at} pin={pin} name={name} dir={dir} />

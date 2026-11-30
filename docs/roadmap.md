@@ -418,7 +418,7 @@ Legenda: ✅ concluído · 🔄 em andamento · 👀 aguardando revisão do usu�
 
 - Pinagem de mais 66 registros do catálogo (transistores, MOSFETs, tiristores, reguladores,
   ampops, optoacopladores...), com página e local do datasheet.
-- Número e nome de cada perna no painel do encapsulamento e na protoboard; letras dos terminais
+- Número e nome de cada perna no painel do encapsulamento (na protoboard, só o número); letras dos terminais
   (B/C/E, G/D/S, A/K, A/K/G, MT1/MT2/G) nos símbolos do esquemático, com o número do pino da
   peça escolhida.
 - Detalhes, pendências e lista: [validacao/nomes-dos-terminais.md](validacao/nomes-dos-terminais.md).
