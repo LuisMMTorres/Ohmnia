@@ -10,6 +10,7 @@ import { CalcSteps } from "../components/CalcSteps";
 import { KindOptions } from "../components/KindOptions";
 import { SignalPlot } from "../components/SignalPlot";
 import { formatEng, formatRaw } from "../format";
+import { WarningList } from "../components/WarningList";
 
 const GROUPS = ["Sensores", "Atuadores", "Placas e controladores"];
 
@@ -222,11 +223,7 @@ export function PeripheralBench({ selector }: { selector: ReactNode }) {
                 ))}
               </tbody>
             </table>
-            {result.warnings.map((w) => (
-              <p key={w} className="small note">
-                {w}
-              </p>
-            ))}
+            <WarningList items={result.warnings} storageKey="bancada" variant="note" />
             {result.curves.map((c) => (
               <div key={c.id}>
                 <h3>{c.title}</h3>

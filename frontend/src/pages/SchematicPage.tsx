@@ -69,6 +69,7 @@ import { FirmwareControls } from "../cosim/FirmwareControls";
 import { SimulatorPage } from "./SimulatorPage";
 import { dropDegenerateWires, upgradeSchematic } from "../schematic/migrate";
 import { WorkspaceSteps, type WorkspaceStep } from "../components/WorkspaceSteps";
+import { WarningList } from "../components/WarningList";
 
 const STORAGE = "circuitos.schematic";
 const DISCRETE_KINDS = new Set([
@@ -1565,17 +1566,10 @@ export function SchematicWorkspace({
           {error}
         </p>
       )}
-      {(warnings.length > 0 ||
-        (netlist?.warnings.length ?? 0) > 0 ||
-        (job?.warnings?.length ?? 0) > 0) && (
-        <ul className="warnings">
-          {[...new Set([...warnings, ...(netlist?.warnings ?? []), ...(job?.warnings ?? [])])].map(
-            (w) => (
-              <li key={w}>{w}</li>
-            ),
-          )}
-        </ul>
-      )}
+      <WarningList
+        items={[...warnings, ...(netlist?.warnings ?? []), ...(job?.warnings ?? [])]}
+        storageKey="simulador"
+      />
     </main>
   );
 }
@@ -2016,13 +2010,7 @@ function TranSuggestionBox({
           <li key={n}>{n}</li>
         ))}
       </ul>
-      {sug.warnings.length > 0 && (
-        <ul className="warnings small">
-          {sug.warnings.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
-      )}
+      <WarningList items={sug.warnings} storageKey="sugestao-tran" small />
       <details>
         <summary className="small">Como foi calculado</summary>
         <CalcSteps steps={sug.steps} />

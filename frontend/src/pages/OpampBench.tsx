@@ -5,6 +5,7 @@ import { SignalPlot } from "../components/SignalPlot";
 import { formatEng, formatRaw } from "../format";
 import { num } from "./BenchPage";
 import { useComponents } from "./TransistorBench";
+import { WarningList } from "../components/WarningList";
 
 /** BD-AMPOP and BV-AMPOP: the op-amp macromodel and the virtual laboratory tests. */
 export function OpampBench({ selector }: { selector: ReactNode }) {
@@ -182,13 +183,7 @@ export function OpampBench({ selector }: { selector: ReactNode }) {
                 ))}
               </tbody>
             </table>
-            {result.warnings
-              .filter((w, i, all) => all.indexOf(w) === i)
-              .map((w) => (
-                <p key={w} className="small note">
-                  {w}
-                </p>
-              ))}
+            <WarningList items={result.warnings} storageKey="bancada" variant="note" />
             <h3>Memória de cálculo</h3>
             <CalcSteps steps={result.steps} />
           </>

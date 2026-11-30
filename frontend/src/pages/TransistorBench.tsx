@@ -6,6 +6,7 @@ import { OutsidePoints } from "../components/OutsidePoints";
 import { SignalPlot, Trace } from "../components/SignalPlot";
 import { formatRaw } from "../format";
 import { num } from "./BenchPage";
+import { WarningList } from "../components/WarningList";
 
 function list(text: string, unit: string): Quantity[] | null {
   const values = text
@@ -116,13 +117,11 @@ function CurvesLayout(props: {
               yRange={scale?.range}
             />
             <OutsidePoints items={scale?.outside ?? []} />
-            {[...props.fitWarnings, ...result.warnings]
-              .filter((w, i, all) => all.indexOf(w) === i)
-              .map((w) => (
-                <p key={w} className="small note">
-                  {w}
-                </p>
-              ))}
+            <WarningList
+              items={[...props.fitWarnings, ...result.warnings]}
+              storageKey="bancada"
+              variant="note"
+            />
             {fitSteps.length > 0 && (
               <>
                 <h3>Ajuste ao datasheet</h3>

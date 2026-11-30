@@ -5,6 +5,7 @@ import { SignalPlot, Trace } from "../components/SignalPlot";
 import { formatEng, formatRaw } from "../format";
 import { num } from "./BenchPage";
 import { useComponents } from "./TransistorBench";
+import { WarningList } from "../components/WarningList";
 
 type Kind = "scr" | "triac";
 type GateMode = "positivo" | "negativo" | "acompanha";
@@ -299,13 +300,11 @@ export function ThyristorBench({ selector }: { selector: ReactNode }) {
               Valores do último período simulado, com o modelo da bancada. A memória de cálculo traz
               as expressões do tiristor ideal para comparação.
             </p>
-            {[...(fitResult?.warnings ?? []), ...result.warnings]
-              .filter((w, i, all) => all.indexOf(w) === i)
-              .map((w) => (
-                <p key={w} className="small note">
-                  {w}
-                </p>
-              ))}
+            <WarningList
+              items={[...(fitResult?.warnings ?? []), ...result.warnings]}
+              storageKey="bancada"
+              variant="note"
+            />
             {shown.some((s) => isFit(s.id)) && (
               <>
                 <h3>Ajuste ao datasheet</h3>

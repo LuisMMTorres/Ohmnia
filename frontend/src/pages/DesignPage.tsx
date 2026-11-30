@@ -30,6 +30,7 @@ import {
 } from "./design/specForm";
 import { CircuitView, SimResults, Waves } from "./design/DesignAnalysis";
 import { PartSelect } from "./design/PartSelect";
+import { WarningList } from "../components/WarningList";
 
 type Tab =
   | "resultados"
@@ -385,14 +386,14 @@ export function DesignPage() {
             />
           </div>
         )}
-        {out && out.result.warnings.length > 0 && (
-          <ul className="warnings">
-            {out.result.warnings.map((w, i) => (
-              <li key={i} className={`warn-${w.code}`}>
-                {w.message}
-              </li>
-            ))}
-          </ul>
+        {out && (
+          <WarningList
+            items={out.result.warnings.map((w) => ({
+              text: w.message,
+              className: `warn-${w.code}`,
+            }))}
+            storageKey="projeto"
+          />
         )}
         <nav className="tabs" aria-label="Partes do projeto">
           {TABS.map(([key, label]) => (

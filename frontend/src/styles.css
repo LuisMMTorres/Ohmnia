@@ -2197,3 +2197,66 @@ svg.ladder .ld-comment {
   font-weight: 400;
   fill: var(--muted, #667);
 }
+
+/* Collapsible warnings list (WarningList.tsx): a one-line header with the count */
+.warning-list {
+  margin: 8px 0 12px;
+}
+.warning-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-left: 3px solid #d99a00;
+  border-radius: 4px;
+  background: color-mix(in srgb, #d99a00 14%, transparent);
+  color: inherit;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.warning-toggle:hover {
+  background: color-mix(in srgb, #d99a00 22%, transparent);
+}
+.warning-toggle:focus-visible {
+  outline: 2px solid #d99a00;
+  outline-offset: 1px;
+}
+.warning-list.small .warning-toggle {
+  font-size: 13px;
+  padding: 4px 8px;
+}
+.warning-caret {
+  width: 1em;
+}
+.warning-icon {
+  color: #b07d00;
+}
+.warning-refs {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+.warning-action {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.warning-body {
+  margin-top: 6px;
+}
+.warning-body ul.warnings {
+  margin: 0 0 6px;
+}
+.warning-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 6px 0 4px;
+}

@@ -13,6 +13,7 @@ import { unitSymbol } from "../format";
 import { CATEGORY_LABEL } from "./CatalogPage";
 import { ComponentReview } from "./ComponentReview";
 import { QueuePanel } from "./import/QueuePanel";
+import { WarningList } from "../components/WarningList";
 
 const METHOD_LABEL: Record<Candidate["method"], string> = {
   regras: "regras",
@@ -319,11 +320,7 @@ export function ImportPage() {
           {job.ocr_pages.length > 0 && ` · OCR nas páginas ${job.ocr_pages.join(", ")}`}
           {job.llm_model && ` · com ${job.llm_model}`}
         </p>
-        {job.warnings.map((w) => (
-          <div key={w} className="note small">
-            {w}
-          </div>
-        ))}
+        <WarningList items={job.warnings} storageKey="importacao" variant="note" />
         <fieldset className="meta" disabled={!editable}>
           <label>
             Fabricante

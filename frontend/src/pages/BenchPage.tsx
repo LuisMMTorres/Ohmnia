@@ -10,6 +10,7 @@ import { PnBench } from "./PnBench";
 import { ThyristorBench } from "./ThyristorBench";
 import { BjtBench, IgbtBench, MosfetBench } from "./TransistorBench";
 import { ZenerBench } from "./ZenerBench";
+import { WarningList } from "../components/WarningList";
 
 export function num(text: string): number {
   return Number(text.replace(",", "."));
@@ -221,11 +222,7 @@ function DiodeBench({ selector }: { selector: ReactNode }) {
               yRange={scale?.range}
             />
             <OutsidePoints items={scale?.outside ?? []} />
-            {result.warnings.map((w) => (
-              <p key={w} className="small note">
-                {w}
-              </p>
-            ))}
+            <WarningList items={result.warnings} storageKey="bancada" variant="note" />
             <h3>Memória de cálculo</h3>
             <CalcSteps steps={result.steps} />
           </>
