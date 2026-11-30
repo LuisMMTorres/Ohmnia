@@ -413,3 +413,12 @@ Legenda: ✅ concluído · 🔄 em andamento · 👀 aguardando revisão do usu�
   protoboard, com os pinos indicados (revisão de 28/11/2026: sem o passo a passo).
 - Peça genérica recebe o modelo real do catálogo só quando a pinagem do datasheet é a desenhada.
 - Entrega para revisão: [validacao/guia-de-montagem.md](validacao/guia-de-montagem.md).
+
+## Nome dos terminais nos encapsulamentos e no esquemático — aguardando revisão (2026-11-30)
+
+- Pinagem de mais 66 registros do catálogo (transistores, MOSFETs, tiristores, reguladores,
+  ampops, optoacopladores...), com página e local do datasheet.
+- Número e nome de cada perna no painel do encapsulamento e na protoboard; letras dos terminais
+  (B/C/E, G/D/S, A/K, A/K/G, MT1/MT2/G) nos símbolos do esquemático, com o número do pino da
+  peça escolhida.
+- Detalhes, pendências e lista: [validacao/nomes-dos-terminais.md](validacao/nomes-dos-terminais.md).
