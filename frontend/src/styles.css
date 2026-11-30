@@ -2117,3 +2117,14 @@ svg.ladder .ld-comment {
     stroke: #6a1b9a;
   }
 }
+
+/* properties fixed by the datasheet of the chosen part: read-only, set apart from the fields */
+.from-datasheet {
+  color: var(--muted, #5b6b7b);
+}
+.from-datasheet input {
+  border-style: dashed;
+  background: transparent;
+  color: inherit;
+  cursor: default;
+}

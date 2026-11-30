@@ -27,7 +27,7 @@ from circuitos.core.units import Q_, parse_unit
 from circuitos.cosim.controllers import ControllerSpec, SensorSpec, controller_lines
 from circuitos.design.opamp import OpAmp
 from circuitos.devices.thyristor import Kind as ThyristorKind
-from circuitos.schematic import parts, stress, transformers
+from circuitos.schematic import part_params, parts, stress, transformers
 from circuitos.schematic.cosim_symbols import (
     CONTROLLER_KINDS,
     COSIM_KINDS,
@@ -490,16 +490,41 @@ def _model_card(prefix: str, kind: str, values: dict[str, str]) -> tuple[str, st
 
 def _generic_spread(comp: Component, ctx: _Ctx) -> None:
     sym = symbol(comp.kind)
-    if sym.tolerance is None or comp.part_id is not None:
+    if sym.tolerance is None:
         return
+    source = f"tolerância ±{{tol:g}} % ({comp.ref})"
     tol_text = comp.params.get("tol", sym.param("tol").default) or "0"
+    if comp.part_id is not None:
+        if comp.kind not in part_params.PASSIVE_VALUE:
+            return  # a semiconductor part: its spread comes from the datasheet model
+        rec = ctx.record(comp)
+        assert rec is not None
+        span_ds = part_params.tolerance_range(rec)
+        if span_ds is None:
+            ctx.warnings.append(
+                f"{comp.ref}: {rec.part_number} não informa a tolerância no datasheet; "
+                "Monte Carlo usa a do esquemático."
+            )
+        elif span_ds[0] == span_ds[1]:
+            tol_text = f"{span_ds[1]:g}"
+            source = f"tolerância ±{{tol:g}} % ({comp.ref}, datasheet de {rec.part_number})"
+        else:
+            typed = try_parse(tol_text)
+            lo, hi = span_ds
+            if typed is None or not lo * (1 - 1e-9) <= typed <= hi * (1 + 1e-9):
+                ctx.warnings.append(
+                    f"{comp.ref}: tolerância {tol_text} % fora das oferecidas pela série "
+                    f"{rec.part_number} (±{lo:g} a ±{hi:g} %, datasheet); usado ±{hi:g} %."
+                )
+                tol_text = f"{hi:g}"
+            source = f"tolerância ±{{tol:g}} % ({comp.ref}, série {rec.part_number})"
     tol = try_parse(tol_text)
     nom = try_parse(param(comp, sym.tolerance))
     if tol is None or nom is None or tol <= 0:
         return
     span = abs(nom) * tol / 100
     ctx.spreads[comp.ref] = parts.Spread(
-        sym.tolerance, nom - span, nom, nom + span, f"tolerância ±{tol:g} % ({comp.ref})"
+        sym.tolerance, nom - span, nom, nom + span, source.format(tol=tol)
     )
 
 

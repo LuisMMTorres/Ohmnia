@@ -1677,6 +1677,9 @@ function ComponentProps({
   const part = parts.find((p) => p.id === comp.part_id);
   const generic = !comp.part_id;
   const keepForPart = new Set(["ic_op", "vcc", "vee", "v0", "vt0", "il", "diode"]);
+  // what the datasheet fixes; the rest (a capacitor's value, a pot's wiper) stays editable
+  const fixed = part?.fixed ?? null;
+  const editable = (name: string) => generic || (fixed ? !(name in fixed) : keepForPart.has(name));
   const commitRef = () => {
     const r = refDraft.replace(/[^A-Za-z0-9_]/g, "");
     if (r && !refsInUse.includes(r.toLowerCase())) onChange({ ...comp, ref: r });
@@ -1721,7 +1724,7 @@ function ComponentProps({
             value={comp.part_id ?? ""}
             onChange={(e) => {
               const p = parts.find((x) => x.id === e.target.value);
-              const params = { ...comp.params };
+              const params = { ...comp.params, ...(p?.defaults ?? {}) };
               if (p) params.part_label = p.part_number;
               else delete params.part_label;
               onChange({ ...comp, part_id: p ? p.id : null, params });
@@ -1759,7 +1762,7 @@ function ComponentProps({
         .filter(
           (d) =>
             (!comp.firmware || !["program", "instr_us", "pwm"].includes(d.name)) &&
-            (generic || keepForPart.has(d.name)) &&
+            editable(d.name) &&
             (!/^[vi](dc|sin|pulse)$/.test(comp.kind) ||
               ["ac", "tol", "phase", "delay"].includes(d.name)),
         )
@@ -1776,9 +1779,22 @@ function ComponentProps({
             }}
           />
         ))}
+      {fixed &&
+        sym.params
+          .filter((d) => d.name in fixed)
+          .map((d) => (
+            <label key={d.name} className="from-datasheet" title="Valor do datasheet da peça">
+              {d.label}
+              {d.unit ? ` (${d.unit})` : ""} · datasheet
+              <input value={fixed[d.name]} readOnly disabled />
+            </label>
+          ))}
       {!generic && (
         <p className="small muted">
-          Modelo e faixa (Monte Carlo/pior caso) vêm do datasheet da peça.
+          {fixed
+            ? "Os campos marcados “datasheet” vêm da peça (a tolerância é a usada no Monte " +
+              "Carlo/pior caso); os demais, como o valor, você define."
+            : "Modelo e faixa (Monte Carlo/pior caso) vêm do datasheet da peça."}
         </p>
       )}
     </div>

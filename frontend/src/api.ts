@@ -1242,6 +1242,11 @@ export interface PartOut {
   colour?: string | null;
   /** Kind of part for the picker groups (dielectric, technology, core...); "" = not stated. */
   group?: string;
+  /** Symbol parameters the datasheet fixes (shown read-only); null: the part's model replaces
+   * the symbol parameters (semiconductors). */
+  fixed?: Record<string, string> | null;
+  /** Values put in the still-editable fields when the part is chosen. */
+  defaults?: Record<string, string>;
 }
 /** LED or lamp of the netlist: current vector and the values that give its brightness. */
 export interface IndicatorOut {
