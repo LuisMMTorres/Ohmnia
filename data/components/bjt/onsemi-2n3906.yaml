@@ -14,6 +14,12 @@ datasheets:
   revision: Rev. 4, February 2010
   url: https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf
   sha256: 257d8eec1ed9eaf228f2f045d43071841e2ab9023d76c15ea9d8020554366226
+- id: onsemi-2n3906-pinagem
+  manufacturer: "onsemi"
+  document_number: "2N3906/D"
+  revision: "Rev. 4, February 2010"
+  url: https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf
+  sha256: 7895038c455672875cb6f43d9e2d626b5717345b11d76868ab5a5b405141376d
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -387,3 +393,24 @@ parameters:
     source:
       page: 2
       location: Electrical characteristics — output admittance
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "EMITTER"
+    role: e
+  - pin: "2"
+    name: "BASE"
+    role: b
+  - pin: "3"
+    name: "COLLECTOR"
+    role: c
+  source:
+    datasheet_id: onsemi-2n3906-pinagem
+    page: 8
+    location: "TO-92 case 29, STYLE 1 (página 1); lista de estilos: PIN 1 EMITTER, 2 BASE, 3 COLLECTOR"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."

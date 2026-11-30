@@ -15,6 +15,12 @@ datasheets:
   revision: Rev. 3, November 2013
   url: https://www.onsemi.com/download/data-sheet/pdf/2n2907a-d.pdf
   sha256: d3b5d64acc7691dbf892c9816340feca9266bd34b39ecdb0c0a59eda17bc6c82
+- id: onsemi-2n2907a-pinagem
+  manufacturer: "onsemi"
+  document_number: "2N2907A/D"
+  revision: "Rev. 3, November 2013"
+  url: https://www.onsemi.com/download/data-sheet/pdf/2n2907a-d.pdf
+  sha256: 215e29cf3ea002965601de349298c53e40ba60e66af995da1ad028efc7152957
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -162,3 +168,24 @@ parameters:
     conditions: {VEB: 2.0 V}
     status: extraido
     source: {page: 2, location: Small-signal characteristics - Input Capacitance, excerpt: "(VEB = -2.0 Vdc, IC = 0, 100 kHz <= f <= 1.0 MHz) Cibo 30 pF"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-18
+  pins:
+  - pin: "1"
+    name: "EMITTER"
+    role: e
+  - pin: "2"
+    name: "BASE"
+    role: b
+  - pin: "3"
+    name: "COLLECTOR"
+    role: c
+  source:
+    datasheet_id: onsemi-2n2907a-pinagem
+    page: 5
+    location: "Case 206AA (TO-18), STYLE 1: PIN 1 EMITTER, 2 BASE, 3 COLLECTOR (estilo indicado na página 1)"
+  status: extraido
+  note: "Encapsulamento metálico TO-18: as pernas formam um triângulo; a lingueta da caixa fica junto ao emissor. Na protoboard as três pernas ficam em linha."

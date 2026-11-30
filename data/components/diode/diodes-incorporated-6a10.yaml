@@ -79,3 +79,21 @@ parameters:
     unit: degC
     status: extraido
     source: {page: 1, location: Maximum Ratings - operating and storage temperature range, excerpt: "TJ, TSTG -65 to +175 °C"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: do-201ad
+  pins:
+  - pin: "1"
+    name: "Catodo (faixa)"
+    role: k
+  - pin: "2"
+    name: "Anodo"
+    role: a
+  source:
+    datasheet_id: ds1
+    page: 1
+    location: "Mechanical Data — Polarity: Color Band Indicates Cathode"
+  status: extraido
+  note: "Faixa pintada = catodo. O corpo R-6 é maior que o DO-201AD do desenho; as pernas (1,3 mm) podem não entrar em todos os furos da protoboard."

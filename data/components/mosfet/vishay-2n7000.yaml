@@ -123,3 +123,24 @@ parameters:
     status: extraido
     source: {page: 2, location: Specifications dynamic - reverse transfer capacitance, excerpt: "Crss f = 1 MHz 2 5 5"}
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "S"
+    role: s
+  - pin: "2"
+    name: "G"
+    role: g
+  - pin: "3"
+    name: "D"
+    role: d
+  source:
+    datasheet_id: ds1
+    page: 1
+    location: "TO-226AA (TO-92), Top View, 2N7000: S 1, G 2, D 3"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."

@@ -15,6 +15,12 @@ datasheets:
   document_number: '84732'
   revision: Rev. 2.2, 15-Mar-2023
   sha256: e838b59beab53ddad0fedf094df8bd32fc35297fda7d500fd24ddd188924f6d2
+- id: vishay-6n137-pinagem
+  manufacturer: "Vishay"
+  document_number: "84732"
+  revision: "Rev. 2.3, 23-Apr-2024"
+  url: https://www.vishay.com/docs/84732/6n137_vo2601_vo2611.pdf
+  sha256: 3a0bcf5e297453d3199b644580c1a8498bb632c1840804be313fe8543d49097d
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -99,3 +105,31 @@ attributes:
     value: 1 (6N137)
     status: extraido
     source: {page: 1, location: Description, excerpt: "6N137, VO2601, and VO2611 are single channel"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dip-8
+  pins:
+  - pin: "1"
+    name: "NC"
+  - pin: "2"
+    name: "ANODE"
+  - pin: "3"
+    name: "CATHODE"
+  - pin: "4"
+    name: "NC"
+  - pin: "5"
+    name: "GND"
+  - pin: "6"
+    name: "VO"
+  - pin: "7"
+    name: "VE"
+  - pin: "8"
+    name: "VCC"
+  source:
+    datasheet_id: vishay-6n137-pinagem
+    page: 1
+    location: "Diagrama de pinos: NC 1, ANODE 2, CATHODE 3, NC 4, GND 5, VO 6, VE 7, VCC 8"
+  status: extraido
+  note: "O simulador ainda não tem símbolo de optoacoplador: pinagem para consulta."

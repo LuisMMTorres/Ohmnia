@@ -174,3 +174,59 @@ parameters:
       location: Operating conditions 6.10 - equivalent input noise voltage Vn
       excerpt: Vn Equivalent input noise voltage RS = 100Ω, VI = 0V, f = 1kHz 35 nV/√Hz
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dip-14
+  pins:
+  - pin: "1"
+    name: "1OUT"
+    role: out
+    unit: A
+  - pin: "2"
+    name: "1IN–"
+    role: inn
+    unit: A
+  - pin: "3"
+    name: "1IN+"
+    role: inp
+    unit: A
+  - pin: "4"
+    name: "VCC+"
+    role: vcc
+  - pin: "5"
+    name: "2IN+"
+    unit: B
+  - pin: "6"
+    name: "2IN–"
+    unit: B
+  - pin: "7"
+    name: "2OUT"
+    unit: B
+  - pin: "8"
+    name: "3OUT"
+    unit: C
+  - pin: "9"
+    name: "3IN–"
+    unit: C
+  - pin: "10"
+    name: "3IN+"
+    unit: C
+  - pin: "11"
+    name: "VCC–"
+    role: vee
+  - pin: "12"
+    name: "4IN+"
+    unit: D
+  - pin: "13"
+    name: "4IN–"
+    unit: D
+  - pin: "14"
+    name: "4OUT"
+    unit: D
+  source:
+    datasheet_id: ds1
+    page: 3
+    location: "Table 5-1 Pin Functions, coluna N (PDIP)"
+  status: extraido

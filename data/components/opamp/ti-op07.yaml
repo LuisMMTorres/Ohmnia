@@ -18,6 +18,12 @@ datasheets:
   document_number: SLOS099H
   revision: SEPTEMBER 1983 - REVISED MARCH 2023
   sha256: 7c60ae82015fc93918d5fcd97f8507976f46c76f68b6124e33469b7023a26669
+- id: ti-op07-pinagem
+  manufacturer: "Texas Instruments"
+  document_number: "SLOS099H"
+  revision: "SEPTEMBER 1983 - REVISED MARCH 2023 (cópia baixada em 2026-11-30)"
+  url: https://www.ti.com/lit/ds/symlink/op07.pdf
+  sha256: bb2cdba2c104ade54ed6e0c19d4605425fd83e5f37419b913b93fa48f814482f
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -173,3 +179,35 @@ parameters:
       location: 'Electrical characteristics 6.5 (continued) - voltage output swing (condições padrão do cabeçalho: VS = ±15 V, RL = 2 kΩ)'
       excerpt: Voltage output swing ±11.5 ±12.8 V
 attributes: {}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: dip-8
+  pins:
+  - pin: "1"
+    name: "OFFSET N1"
+  - pin: "2"
+    name: "IN–"
+    role: inn
+  - pin: "3"
+    name: "IN+"
+    role: inp
+  - pin: "4"
+    name: "V–"
+    role: vee
+  - pin: "5"
+    name: "NC"
+  - pin: "6"
+    name: "OUT"
+    role: out
+  - pin: "7"
+    name: "V+"
+    role: vcc
+  - pin: "8"
+    name: "OFFSET N2"
+  source:
+    datasheet_id: ti-op07-pinagem
+    page: 3
+    location: "Table 5-1 Pin Functions (P package, 8-pin PDIP)"
+  status: extraido

@@ -16,6 +16,12 @@ datasheets:
   document_number: BC556BTA/D
   revision: Rev. 3, June 2024
   sha256: 436569c71b3c76ccd3e6c62421bbc4db2e78d66cae504eeac19a057c0b8319b6
+- id: onsemi-bc557-pinagem
+  manufacturer: "onsemi"
+  document_number: "BC556BTA/D"
+  revision: "Rev. 3, June 2024"
+  url: https://www.onsemi.com/download/data-sheet/pdf/bc556bta-d.pdf
+  sha256: 6c12bcd4d100eb8d14227b737d5d47f7665755396819ba446c389e3a26dabb53
 review:
   status: rascunho
   created_by: Claude (transcrição assistida)
@@ -141,3 +147,24 @@ parameters:
     conditions: {VCB: 10 V}
     status: extraido
     source: {page: 2, location: Electrical characteristics - Output Capacitance Cob, excerpt: "VCB = -10 V, IE = 0, f = 1 MHz  Typ 6 pF"}
+
+# Pinagem para a vista de protoboard e o painel do componente, transcrita do datasheet
+# indicado (página e local abaixo). Falta a sua revisão.
+pinout:
+  package: to-92
+  pins:
+  - pin: "1"
+    name: "Collector"
+    role: c
+  - pin: "2"
+    name: "Base"
+    role: b
+  - pin: "3"
+    name: "Emitter"
+    role: e
+  source:
+    datasheet_id: onsemi-bc557-pinagem
+    page: 1
+    location: "Desenho TO-92-3: 1. Collector, 2. Base, 3. Emitter"
+  status: extraido
+  note: "Com a face plana para a frente e os terminais para baixo, o pino 1 fica à esquerda."
