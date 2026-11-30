@@ -14,8 +14,6 @@ interface Props {
   selected?: boolean;
   bad?: boolean;
   showLabels?: boolean;
-  /** On the board: only the pin numbers; the names are in the part's panel when clicked. */
-  numbersOnly?: boolean;
   /** Body colour of a LED (its emitted colour). */
   color?: string;
   /** Simulated brightness of a LED (halo around the dome). */
@@ -81,16 +79,46 @@ function PinNameLabel({ at, pin, name, dir }: { at: Pt; pin: string; name: strin
   );
 }
 
-function labelOf(view: PartView | undefined, pin: string): string {
+// discrete parts: the leg's letter, as printed next to the symbol (G, D, S; B, C, E; A, K...)
+const ROLE_LETTER: Record<string, string> = {
+  c: "C",
+  b: "B",
+  e: "E",
+  d: "D",
+  g: "G",
+  s: "S",
+  a: "A",
+  k: "K",
+  mt1: "MT1",
+  mt2: "MT2",
+};
+
+/**
+ * Short name of a leg for the drawing: the letter of a discrete part's terminal (G, D, S...),
+ * otherwise the datasheet name without its explanation in brackets ("T1 (main terminal 1)" →
+ * "T1"), cut at 9 characters. The full names are in the table next to the drawing.
+ */
+export function shortPinName(view: PartView | undefined, pin: string): string | null {
   const l = view?.labels[pin];
-  if (!l || l === pin) return pin;
+  if (!l || l === pin) return null;
+  const role = view?.pinmap[pin];
+  const head = l.split(" (")[0]!.trim() || l;
+  // TRIAC terminals keep the datasheet's own short name (T1, A1) when it has one
+  if (role && role.startsWith("mt") && head.length <= 2) return head;
+  if (role && ROLE_LETTER[role]) return ROLE_LETTER[role]!;
+  return head.length > 9 ? `${head.slice(0, 8)}…` : head;
+}
+
+function labelOf(view: PartView | undefined, pin: string): string {
+  const l = shortPinName(view, pin);
+  if (!l) return pin;
   return /^\d+$/.test(pin) ? `${pin} ${l}` : l;
 }
 
 /** Name of a numbered leg written perpendicular to the row of legs (two characters or more). */
 export function longPinName(view: PartView | undefined, pin: string): string | null {
-  const l = view?.labels[pin];
-  return l && l !== pin && /^\d+$/.test(pin) && l.length >= 2 ? l : null;
+  const l = shortPinName(view, pin);
+  return l && /^\d+$/.test(pin) && l.length >= 2 ? l : null;
 }
 
 export function PackageArt({
@@ -101,7 +129,6 @@ export function PackageArt({
   selected,
   bad,
   showLabels,
-  numbersOnly,
   color,
   glow,
   pressed,
@@ -287,6 +314,14 @@ export function PackageArt({
           className="bb-to92"
         />
       );
+    } else if (pkg.body === "to18") {
+      // metal can seen from the front, with the small tab next to leg 1
+      inner = (
+        <>
+          <rect x={-w / 2} y={-12} width={w} height={15} rx={6} className="bb-tab" />
+          <rect x={-w / 2 - 4} y={-3} width={5} height={3} className="bb-tab" />
+        </>
+      );
     } else {
       const tab = pkg.body === "to220" || pkg.body === "to247";
       inner = (
@@ -364,12 +399,7 @@ export function PackageArt({
             const inLower = pkg.pins.indexOf(pin) < pkg.pins.length / 2;
             dir = [0, inLower ? 1 : -1];
           }
-          if (numbersOnly)
-            return /^\d+$/.test(pin) ? (
-              <LegLabel key={pin} at={at} text={pin} dir={dir} />
-            ) : (
-              <LegLabel key={pin} at={at} text={labelOf(view, pin)} dir={dir} />
-            );
+          // on the board as on the panel: the pin number with the terminal's name
           const name = longPinName(view, pin);
           return name ? (
             <PinNameLabel key={pin} at={at} pin={pin} name={name} dir={dir} />
