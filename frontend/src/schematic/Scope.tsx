@@ -1,11 +1,19 @@
 /**
  * Oscilloscope view: several traces on one or two vertical axes (one per unit), zoom by
- * dragging (double click resets), and two measurement cursors (click: A, Shift+click: B).
+ * dragging (double click resets), two measurement cursors (click: A, Shift+click: B) and the
+ * shared chart toolbar (full screen, zoom buttons, pan, export).
  */
 import { useEffect, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { formatEng } from "../format";
+import {
+  PlotFrame,
+  readoutDigits,
+  tickLabels,
+  usePlotController,
+  xTickSpace,
+} from "../components/plotTools";
 
 export const TRACE_COLORS = [
   "#2a7de1",
@@ -27,6 +35,8 @@ export interface ScopeTrace {
   width?: number;
   /** Vector the trace comes from (the legend name may be renamed). */
   key?: string;
+  /** Plot (run) the trace comes from, to fetch the detail of a zoomed window. */
+  source?: string;
 }
 
 export interface Cursors {
@@ -45,6 +55,8 @@ interface Props {
   onZoom?: (range: [number, number] | null) => void;
   /** Shared x range: several scopes zoom together (null: the whole record). */
   xRange?: [number, number] | null;
+  /** Base of the file names of the PNG/CSV export. */
+  filename?: string;
 }
 
 /** Unit as shown on screen (pint spelling → usual notation). */
@@ -75,8 +87,10 @@ export function Scope({
   onCursor,
   onZoom,
   xRange,
+  filename,
 }: Props) {
   const el = useRef<HTMLDivElement>(null);
+  const tools = usePlotController();
   const plotRef = useRef<uPlot | null>(null);
   const cursorRef = useRef(cursors);
   cursorRef.current = cursors;
@@ -116,15 +130,15 @@ export function Scope({
       height,
       scales: {
         x: { time: false, distr: xLog ? 3 : 1, range: (_u, min, max) => [min, max] },
-        ...Object.fromEntries(units.map((u) => [u, {}])),
+        ...Object.fromEntries(units.map((u) => [u, { auto: tools.yAuto(u) }])),
       },
       axes: [
         {
           label: `${xLabel} (${xUnit})`,
           stroke: "currentColor",
           grid: { stroke: "rgba(128,128,128,0.2)" },
-          values: (_u, splits) =>
-            splits.map((v) => (v == null || (xLog && !isDecade(v)) ? "" : formatEng(v, xUnit, 3))),
+          values: (_u, splits) => tickLabels(splits, xUnit, (v) => xLog && !isDecade(v)),
+          ...(xLog ? {} : { space: xTickSpace(xUnit) }),
         },
         ...units.map((unit, i) => ({
           scale: unit,
@@ -133,13 +147,14 @@ export function Scope({
           stroke: "currentColor",
           grid: { show: i === 0, stroke: "rgba(128,128,128,0.2)" },
           values: (_u: uPlot, splits: number[]) =>
-            splits.map((v) =>
-              v == null ? "" : formatEng(v, unit === "1" ? "" : shownUnit(unit), 3),
-            ),
+            tickLabels(splits, unit === "1" ? "" : shownUnit(unit)),
         })),
       ],
       series: [
-        { label: xLabel, value: (_u, v) => (v == null ? "—" : formatEng(v, xUnit, 4)) },
+        {
+          label: xLabel,
+          value: (u, v) => (v == null ? "—" : formatEng(v, xUnit, readoutDigits(u, "x"))),
+        },
         ...traces.map((t, i) => ({
           label: t.name,
           scale: units.includes(t.unit || "1") ? t.unit || "1" : units[0],
@@ -153,6 +168,7 @@ export function Scope({
       cursor: { drag: { x: true, y: false } },
       // many runs (Monte Carlo, STEP): the per-series legend would bury the plot
       legend: { show: traces.length <= 12 },
+      plugins: [tools.plugin()],
       hooks: {
         draw: [drawCursors],
         setScale: [
@@ -175,21 +191,21 @@ export function Scope({
       const x = plot.posToVal(e.offsetX, "x");
       cb.current.onCursor(e.shiftKey ? "b" : "a", x);
     };
-    const dbl = () => cb.current.onZoom?.(null);
     over.addEventListener("mousedown", md);
     over.addEventListener("mouseup", mu);
-    over.addEventListener("dblclick", dbl);
-    const observer = new ResizeObserver(() => plot.setSize({ width: host.clientWidth, height }));
-    observer.observe(host);
+    // toolbar, wheel, pan, size; "Restaurar zoom" and double click also clear the shared zoom
+    const detach = tools.install(plot, host, height, {
+      onReset: () => cb.current.onZoom?.(null),
+      units: [xUnit, ...traces.map((t) => (t.unit === "1" ? "" : shownUnit(t.unit)))],
+    });
     return () => {
-      observer.disconnect();
+      detach();
       over.removeEventListener("mousedown", md);
       over.removeEventListener("mouseup", mu);
-      over.removeEventListener("dblclick", dbl);
       plot.destroy();
       plotRef.current = null;
     };
-  }, [traces, xUnit, xLabel, xLog, height]);
+  }, [traces, xUnit, xLabel, xLog, height, tools]);
 
   useEffect(() => {
     plotRef.current?.redraw(false);
@@ -215,7 +231,11 @@ export function Scope({
     u.setScale("x", { min: target[0], max: target[1] });
   }, [xRange, traces]);
 
-  return <div ref={el} className="signal-plot scope" />;
+  return (
+    <PlotFrame controller={tools} filename={filename ?? "osciloscopio"}>
+      <div ref={el} className="signal-plot scope" />
+    </PlotFrame>
+  );
 }
 
 /** Value of a trace at x (linear interpolation; the trace x must be increasing). */

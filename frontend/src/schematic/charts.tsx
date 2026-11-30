@@ -1,4 +1,18 @@
-/** Small SVG charts: XY curves, spectrum stems and histograms (engineering tick labels). */
+/**
+ * Result charts: XY curves and spectrum stems (uPlot, with the shared zoom/full-screen toolbar)
+ * and histograms (SVG); engineering tick labels.
+ */
+import { useEffect, useRef } from "react";
+import uPlot from "uplot";
+import "uplot/dist/uPlot.min.css";
+import {
+  PlotController,
+  PlotFrame,
+  readoutDigits,
+  tickLabels,
+  usePlotController,
+  xTickSpace,
+} from "../components/plotTools";
 import { formatEng } from "../format";
 import { TRACE_COLORS } from "./Scope";
 
@@ -61,20 +75,95 @@ function frame(
   return { sx, sy, axes };
 }
 
-function range(values: number[], pad = 0.05): [number, number] {
-  const finite = values.filter(Number.isFinite);
-  if (!finite.length) return [0, 1];
-  let lo = Math.min(...finite);
-  let hi = Math.max(...finite);
-  if (lo === hi) [lo, hi] = [lo - 1, hi + 1];
-  const d = (hi - lo) * pad;
-  return [lo - d, hi + d];
-}
-
 export interface XYCurve {
   name: string;
   x: number[];
   y: number[];
+}
+
+/** Line through the points in their own order (XY curves may go back and forth in x). */
+const xyPath: uPlot.Series.PathBuilder = (u, sidx) => {
+  const facet = (u.data as unknown as (number[][] | null)[])[sidx];
+  const stroke = new Path2D();
+  if (facet) {
+    const [xs = [], ys = []] = facet;
+    let pen = false;
+    for (let k = 0; k < xs.length; k++) {
+      const x = xs[k];
+      const y = ys[k];
+      if (x == null || y == null || !Number.isFinite(x) || !Number.isFinite(y)) {
+        pen = false;
+        continue;
+      }
+      const px = u.valToPos(x, "x", true);
+      const py = u.valToPos(y, "y", true);
+      if (pen) stroke.lineTo(px, py);
+      else stroke.moveTo(px, py);
+      pen = true;
+    }
+  }
+  return { stroke };
+};
+
+/** Vertical stems from zero to each value (spectrum lines). */
+const stemPath: uPlot.Series.PathBuilder = (u, sidx, i0, i1) => {
+  const xs = u.data[0] as ArrayLike<number>;
+  const ys = u.data[sidx] as ArrayLike<number | null>;
+  const stroke = new Path2D();
+  const { top, height } = u.bbox;
+  const clamp = (p: number) => Math.min(top + height, Math.max(top, p));
+  const base = clamp(u.valToPos(0, "y", true));
+  for (let i = i0; i <= i1; i++) {
+    const y = ys[i];
+    if (y == null) continue;
+    const px = u.valToPos(xs[i]!, "x", true);
+    stroke.moveTo(px, base);
+    stroke.lineTo(px, clamp(u.valToPos(y, "y", true)));
+  }
+  return { stroke };
+};
+
+function axesFor(xUnit: string, yUnit: string, xLabel: string, yLabel: string): uPlot.Axis[] {
+  return [
+    {
+      label: xLabel,
+      stroke: "currentColor",
+      grid: { stroke: "rgba(128,128,128,0.2)" },
+      values: (_u, splits) => tickLabels(splits, xUnit),
+      space: xTickSpace(xUnit),
+    },
+    {
+      label: yLabel,
+      size: 72,
+      stroke: "currentColor",
+      grid: { stroke: "rgba(128,128,128,0.2)" },
+      values: (_u, splits) => tickLabels(splits, yUnit),
+    },
+  ];
+}
+
+/** Host element of a uPlot chart with the shared toolbar (zoom, full screen, export). */
+function useUPlot(
+  build: (tools: PlotController, width: number) => [uPlot.Options, uPlot.AlignedData],
+  deps: unknown[],
+  height: number,
+  units: string[],
+) {
+  const el = useRef<HTMLDivElement>(null);
+  const tools = usePlotController();
+  useEffect(() => {
+    const host = el.current;
+    if (!host) return;
+    const [opts, data] = build(tools, host.clientWidth);
+    const plot = new uPlot(opts, data, host);
+    const detach = tools.install(plot, host, height, { units });
+    return () => {
+      detach();
+      plot.destroy();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, height]);
+  return { el, tools };
 }
 
 export function XYPlot({
@@ -83,29 +172,47 @@ export function XYPlot({
   yUnit,
   xLabel,
   yLabel,
+  height = 340,
 }: {
   curves: XYCurve[];
   xUnit: string;
   yUnit: string;
   xLabel: string;
   yLabel: string;
+  height?: number;
 }) {
-  const xr = range(curves.flatMap((c) => c.x));
-  const yr = range(curves.flatMap((c) => c.y));
-  const { sx, sy, axes } = frame(xr, yr, xUnit, yUnit, xLabel, yLabel);
+  const { el, tools } = useUPlot(
+    (t, width) => [
+      {
+        mode: 2,
+        width,
+        height,
+        scales: { x: { time: false }, y: { auto: t.yAuto("y") } },
+        axes: axesFor(xUnit, yUnit, xLabel, yLabel),
+        series: [
+          {},
+          ...curves.map((c, i) => ({
+            label: c.name,
+            stroke: TRACE_COLORS[i % TRACE_COLORS.length],
+            width: 1.4,
+            paths: xyPath,
+            points: { show: false },
+          })),
+        ],
+        cursor: { drag: { x: true, y: false } },
+        legend: { show: curves.length <= 12, live: false },
+        plugins: [t.plugin()],
+      },
+      [null, ...curves.map((c) => [c.x, c.y])] as unknown as uPlot.AlignedData,
+    ],
+    [curves, xUnit, yUnit, xLabel, yLabel],
+    height,
+    [xUnit, yUnit],
+  );
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label="Gráfico XY">
-      {axes}
-      {curves.map((c, i) => (
-        <polyline
-          key={c.name}
-          points={c.x.map((x, k) => `${sx(x).toFixed(1)},${sy(c.y[k]!).toFixed(1)}`).join(" ")}
-          stroke={TRACE_COLORS[i % TRACE_COLORS.length]}
-          fill="none"
-          strokeWidth={1.4}
-        />
-      ))}
-    </svg>
+    <PlotFrame controller={tools} filename="curva-xy">
+      <div ref={el} className="signal-plot" />
+    </PlotFrame>
   );
 }
 
@@ -115,34 +222,69 @@ export function StemPlot({
   xUnit,
   yUnit,
   marks = [],
+  height = 340,
 }: {
   x: number[];
   y: number[];
   xUnit: string;
   yUnit: string;
   marks?: number[];
+  height?: number;
 }) {
-  const xr: [number, number] = [0, Math.max(...x, 1)];
-  const yr: [number, number] = [0, Math.max(...y, 1e-30) * 1.08];
-  const { sx, sy, axes } = frame(xr, yr, xUnit, yUnit, "frequência", "amplitude (pico)");
-  const markSet = new Set(marks.map((m) => Math.round(m)));
+  const { el, tools } = useUPlot(
+    (t, width) => {
+      const top = Math.max(...y, 1e-30);
+      const markSet = new Set(marks.map((m) => Math.round(m)));
+      // lines under 10⁻⁴ of the largest one are noise floor: not drawn
+      const shown = y.map((v) => (v > top * 1e-4 ? v : null));
+      const harmonic = shown.map((v, k) => (markSet.has(Math.round(x[k]!)) ? v : null));
+      const other = shown.map((v, k) => (markSet.has(Math.round(x[k]!)) ? null : v));
+      const value = (_u: uPlot, v: number | null) => (v == null ? "—" : formatEng(v, yUnit, 4));
+      return [
+        {
+          width,
+          height,
+          scales: {
+            x: { time: false, range: (_u, min, max) => [Math.min(0, min), max] },
+            y: { auto: t.yAuto("y"), range: (_u, _min, max) => [0, (max || 1e-30) * 1.08] },
+          },
+          axes: axesFor(xUnit, yUnit, "frequência", "amplitude (pico)"),
+          series: [
+            {
+              label: "f",
+              value: (u, v) => (v == null ? "—" : formatEng(v, xUnit, readoutDigits(u, "x"))),
+            },
+            {
+              label: "harmônicas",
+              stroke: TRACE_COLORS[1],
+              width: 1.5,
+              paths: stemPath,
+              points: { show: false },
+              value,
+            },
+            {
+              label: "demais linhas",
+              stroke: TRACE_COLORS[0],
+              width: 1.5,
+              paths: stemPath,
+              points: { show: false },
+              value,
+            },
+          ],
+          cursor: { drag: { x: true, y: false } },
+          plugins: [t.plugin()],
+        },
+        [x, harmonic, other] as uPlot.AlignedData,
+      ];
+    },
+    [x, y, xUnit, yUnit, marks],
+    height,
+    [xUnit, yUnit, yUnit],
+  );
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label="Espectro">
-      {axes}
-      {x.map((f, k) =>
-        y[k]! > yr[1] * 1e-4 ? (
-          <line
-            key={k}
-            x1={sx(f)}
-            x2={sx(f)}
-            y1={sy(0)}
-            y2={sy(y[k]!)}
-            stroke={markSet.has(Math.round(f)) ? TRACE_COLORS[1] : TRACE_COLORS[0]}
-            strokeWidth={1.5}
-          />
-        ) : null,
-      )}
-    </svg>
+    <PlotFrame controller={tools} filename="espectro">
+      <div ref={el} className="signal-plot" />
+    </PlotFrame>
   );
 }
 

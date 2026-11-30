@@ -65,6 +65,15 @@ def test_simulation_flow(client):
     ).json()
     assert tran["decimated"] and len(tran["x"]["values"]) <= 210
     assert tran["traces"]["v(out)"]["unit"] == "V"
+    # a zoomed window comes back with its own points, inside [start, stop] plus one each side
+    xs = tran["x"]["values"]
+    a, b = xs[len(xs) // 3], xs[len(xs) // 2]
+    win = client.get(
+        f"/api/v1/simulations/{job['id']}/plots/{names['tran']}",
+        params={"vectors": "v(out)", "max_points": 200, "start": a, "stop": b},
+    ).json()["x"]["values"]
+    inside = [v for v in win if a <= v <= b]
+    assert len(inside) >= len(win) - 2 and len(inside) > len([v for v in xs if a <= v <= b])
     ac = client.get(
         f"/api/v1/simulations/{job['id']}/plots/{names['ac']}", params={"form": "mag_db"}
     ).json()

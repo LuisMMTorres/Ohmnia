@@ -2117,6 +2117,47 @@ svg.ladder .ld-comment {
     stroke: #6a1b9a;
   }
 }
+/* Chart toolbar (zoom, full screen, export) — components/plotTools.tsx */
+.plot-frame {
+  position: relative;
+}
+.plot-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+.plot-toolbar button {
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.plot-toolbar-group {
+  display: inline-flex;
+  gap: 2px;
+}
+.plot-toolbar-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--border);
+}
+.plot-frame.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px;
+  background: var(--panel);
+  color: var(--text);
+}
+.plot-frame.is-full > .signal-plot {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
 
 /* properties fixed by the datasheet of the chosen part: read-only, set apart from the fields */
 .from-datasheet {

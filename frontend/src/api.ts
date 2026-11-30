@@ -112,10 +112,22 @@ export const api = {
     request<Job>("/simulations", { method: "POST", body: JSON.stringify({ netlist }) }),
   status: (id: string) => request<Job>(`/simulations/${id}`),
   cancel: (id: string) => request<Job>(`/simulations/${id}`, { method: "DELETE" }),
-  plot: (id: string, plot: string, vectors: string[], form: ComplexForm, maxPoints = 5000) =>
+  plot: (
+    id: string,
+    plot: string,
+    vectors: string[],
+    form: ComplexForm,
+    maxPoints = 5000,
+    window?: [number, number],
+  ) =>
     request<PlotData>(
       `/simulations/${id}/plots/${encodeURIComponent(plot)}?` +
-        new URLSearchParams({ vectors: vectors.join(","), form, max_points: String(maxPoints) }),
+        new URLSearchParams({
+          vectors: vectors.join(","),
+          form,
+          max_points: String(maxPoints),
+          ...(window ? { start: String(window[0]), stop: String(window[1]) } : {}),
+        }),
     ),
   measures: (id: string, plot: string, vector: string, start?: number, stop?: number) =>
     request<Measurements>(
