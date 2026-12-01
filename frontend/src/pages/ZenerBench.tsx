@@ -6,6 +6,7 @@ import { OutsidePoints } from "../components/OutsidePoints";
 import { SignalPlot, Trace } from "../components/SignalPlot";
 import { formatRaw } from "../format";
 import { num } from "./BenchPage";
+import { WarningList } from "../components/WarningList";
 
 function text(value: number, digits = 4): string {
   return formatRaw(Number(value.toPrecision(digits)), "");
@@ -224,11 +225,7 @@ export function ZenerBench({ selector }: { selector: ReactNode }) {
               yRange={scale?.range}
             />
             <OutsidePoints items={scale?.outside ?? []} />
-            {warnings.map((w) => (
-              <p key={w} className="small note">
-                {w}
-              </p>
-            ))}
+            <WarningList items={warnings} storageKey="bancada" variant="note" />
             {fitSteps.length > 0 && (
               <>
                 <h3>Ajuste ao datasheet</h3>

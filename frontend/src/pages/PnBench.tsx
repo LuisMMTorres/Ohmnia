@@ -3,6 +3,7 @@ import { bench, PnBenchIn, PnOut } from "../api";
 import { CalcSteps } from "../components/CalcSteps";
 import { SignalPlot, Trace } from "../components/SignalPlot";
 import { num } from "./BenchPage";
+import { WarningList } from "../components/WarningList";
 
 type View = "depletion" | "field" | "capacitance" | "ni" | "iv";
 
@@ -192,11 +193,7 @@ export function PnBench({ selector }: { selector: ReactNode }) {
               traces={plot.traces}
               height={400}
             />
-            {result.warnings.map((w) => (
-              <p key={w} className="small note">
-                {w}
-              </p>
-            ))}
+            <WarningList items={result.warnings} storageKey="bancada" variant="note" />
             <h3>Memória de cálculo</h3>
             <CalcSteps steps={result.steps} />
           </>
