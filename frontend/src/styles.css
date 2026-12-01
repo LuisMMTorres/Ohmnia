@@ -2260,3 +2260,37 @@ svg.ladder .ld-comment {
   font-weight: 600;
   margin: 6px 0 4px;
 }
+.warning-header {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.warning-header .warning-toggle {
+  flex: 1;
+  min-width: 0;
+}
+.warning-all {
+  border: 1px solid color-mix(in srgb, #d99a00 45%, transparent);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.warning-all:hover {
+  background: color-mix(in srgb, #d99a00 14%, transparent);
+}
+button.warning-group-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  padding: 2px 0;
+  cursor: pointer;
+}

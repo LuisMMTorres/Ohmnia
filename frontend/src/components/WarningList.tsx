@@ -58,7 +58,8 @@ function saveOpen(key: string | undefined, open: boolean): void {
 
 /**
  * Collapsible list of warnings: a header with the count (and the components involved) that
- * opens and closes the list. Collapsed by default, since most of these are modelling notes
+ * opens and closes the list, a general "Expandir tudo / Recolher tudo" button, and one fold per
+ * component when the list is open. Collapsed by default, since most of these are modelling notes
  * that repeat on every run; nothing is dropped, the header always says how many there are.
  */
 export function WarningList({
@@ -70,6 +71,8 @@ export function WarningList({
   small = false,
 }: Props) {
   const [open, setOpen] = useState(() => readOpen(storageKey, defaultOpen));
+  // components whose messages are folded inside an open list
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const seen = new Set<string>();
   const list: WarningItem[] = [];
   for (const raw of items) {
@@ -83,12 +86,27 @@ export function WarningList({
   const groups = groupByComponent(list);
   const refs = groups.map(([ref]) => ref).filter(Boolean);
   const grouped = refs.length > 0 && groups.length > 1;
-  const toggle = () => {
-    setOpen((o) => {
-      saveOpen(storageKey, !o);
-      return !o;
-    });
+  const show = (o: boolean) => {
+    saveOpen(storageKey, o);
+    setOpen(o);
   };
+  const toggle = () => show(!open);
+  const expandAll = () => {
+    setFolded(new Set());
+    show(true);
+  };
+  const collapseAll = () => {
+    setFolded(new Set());
+    show(false);
+  };
+  const toggleGroup = (ref: string) =>
+    setFolded((f) => {
+      const next = new Set(f);
+      if (next.has(ref)) next.delete(ref);
+      else next.add(ref);
+      return next;
+    });
+  const allOpen = open && (!grouped || groups.every(([ref]) => !folded.has(ref)));
 
   const renderItem = (it: WarningItem) =>
     variant === "box" ? (
@@ -102,18 +120,30 @@ export function WarningList({
     );
 
   const body = grouped ? (
-    groups.map(([ref, its]) => (
-      <div key={ref || "_"} className="warning-group">
-        <div className="warning-group-title">
-          {ref || "Geral"} <span className="muted">({its.length})</span>
+    groups.map(([ref, its]) => {
+      const isOpen = !folded.has(ref);
+      return (
+        <div key={ref || "_"} className="warning-group">
+          <button
+            type="button"
+            className="warning-group-title"
+            aria-expanded={isOpen}
+            onClick={() => toggleGroup(ref)}
+          >
+            <span className="warning-caret" aria-hidden="true">
+              {isOpen ? "▾" : "▸"}
+            </span>
+            {ref || "Geral"} <span className="muted">({its.length})</span>
+          </button>
+          {isOpen &&
+            (variant === "box" ? (
+              <ul className={`warnings${small ? " small" : ""}`}>{its.map(renderItem)}</ul>
+            ) : (
+              its.map(renderItem)
+            ))}
         </div>
-        {variant === "box" ? (
-          <ul className={`warnings${small ? " small" : ""}`}>{its.map(renderItem)}</ul>
-        ) : (
-          its.map(renderItem)
-        )}
-      </div>
-    ))
+      );
+    })
   ) : variant === "box" ? (
     <ul className={`warnings${small ? " small" : ""}`}>{list.map(renderItem)}</ul>
   ) : (
@@ -122,25 +152,39 @@ export function WarningList({
 
   return (
     <div className={`warning-list${small ? " small" : ""}`}>
-      <button
-        type="button"
-        className="warning-toggle"
-        aria-expanded={open}
-        onClick={toggle}
-        title={open ? "Esconder" : "Mostrar"}
-      >
-        <span className="warning-caret" aria-hidden="true">
-          {open ? "▾" : "▸"}
-        </span>
-        <span className="warning-icon" aria-hidden="true">
-          ⚠
-        </span>
-        <strong>
-          {title} ({list.length})
-        </strong>
-        {!open && refs.length > 0 && <span className="warning-refs">{refs.join(", ")}</span>}
-        <span className="warning-action">{open ? "esconder" : "mostrar"}</span>
-      </button>
+      <div className="warning-header">
+        <button
+          type="button"
+          className="warning-toggle"
+          aria-expanded={open}
+          onClick={toggle}
+          title={open ? "Esconder" : "Mostrar"}
+        >
+          <span className="warning-caret" aria-hidden="true">
+            {open ? "▾" : "▸"}
+          </span>
+          <span className="warning-icon" aria-hidden="true">
+            ⚠
+          </span>
+          <strong>
+            {title} ({list.length})
+          </strong>
+          {!open && refs.length > 0 && <span className="warning-refs">{refs.join(", ")}</span>}
+          <span className="warning-action">{open ? "esconder" : "mostrar"}</span>
+        </button>
+        <button
+          type="button"
+          className="warning-all"
+          onClick={allOpen ? collapseAll : expandAll}
+          title={
+            allOpen
+              ? "Recolher todas as advertências desta lista"
+              : "Exibir todas as advertências desta lista, de todos os componentes"
+          }
+        >
+          {allOpen ? "Recolher tudo" : "Expandir tudo"}
+        </button>
+      </div>
       {open && <div className="warning-body">{body}</div>}
     </div>
   );
